@@ -20,10 +20,11 @@ internal sealed class GeneratedSite : IDisposable
     // The body that gen_corpora.py gives every page of the n10 and n100 corpora.
     private const string Body = "\n## Heading\n\n- one\n- two\n- three\n\n> A quote of modest length.\n\n```csharp\nConsole.WriteLine(\"hi\");\n```\n";
 
-    private GeneratedSite(string root, string corpus)
+    private GeneratedSite(string root, string corpus, int pageCount)
     {
         this.Root = root;
         this.Options = new SiteOptions { Title = corpus };
+        this.PageCount = pageCount;
     }
 
     /// <summary>
@@ -35,6 +36,11 @@ internal sealed class GeneratedSite : IDisposable
     ///     The settings of the site, with the title that <c>gen_corpora.py</c> writes into its <c>gelyn.json</c>.
     /// </summary>
     public SiteOptions Options { get; }
+
+    /// <summary>
+    ///     The number of Markdown pages the site holds, which a build publishes as HTML pages.
+    /// </summary>
+    public int PageCount { get; }
 
     /// <summary>
     ///     The real file system the site is written to.
@@ -63,7 +69,8 @@ internal sealed class GeneratedSite : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(corpus), corpus, "No corpus has this name."),
         };
 
-        var site = new GeneratedSite(Path.Combine(Path.GetTempPath(), $"gelyn-bench-{Guid.NewGuid():N}"), corpus);
+        string root = Path.Combine(Path.GetTempPath(), $"gelyn-bench-{Guid.NewGuid():N}");
+        var site = new GeneratedSite(root, corpus, 1 + (sections * (1 + posts)));
         site.WriteSections(sections, posts);
 
         return site;
