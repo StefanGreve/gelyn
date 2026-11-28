@@ -71,8 +71,8 @@ BENCH_FILTER = $(if $(pattern),--filter "$(pattern)",--list flat)
 # A folder below artifacts/benchmarks for the reports, such as base-1, which keeps the runs of a comparison apart.
 BENCH_ARTIFACTS = artifacts/benchmarks$(if $(out),/$(out))
 
-# A job (dry, short, medium, long) and a runtime such as nativeaot10.0. Unset, the default job runs under the JIT.
-BENCH_OPTIONS = --artifacts $(BENCH_ARTIFACTS) $(if $(job),--job $(job)) $(if $(runtime),--runtimes $(runtime))
+# A job (dry, short, medium, long). Unset, the default job runs.
+BENCH_OPTIONS = --artifacts $(BENCH_ARTIFACTS) $(if $(job),--job $(job))
 
 SITE_CONFIG = ./$(project)/gelyn.json
 
