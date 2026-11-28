@@ -86,7 +86,7 @@ build:
 	dotnet build $(SOLUTION) --configuration Release --no-restore
 
 test: build
-	dotnet test $(SOLUTION) --configuration Release --no-build $(TEST_FILTER)
+	dotnet test --solution $(SOLUTION) --configuration Release --no-build $(TEST_FILTER)
 
 publish:
 	dotnet publish $(MAIN_PROJECT) --runtime $(RID)

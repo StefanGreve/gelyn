@@ -57,7 +57,7 @@ jobs:
 
       - name: Run Unit Tests
         id: test
-        run: dotnet test Gelyn.slnx --configuration Release --no-build
+        run: dotnet test --solution Gelyn.slnx --configuration Release --no-build
 
       - name: Render Coverage Report
         if: ${{ !cancelled() && steps.test.outcome != 'skipped' && matrix.os == 'ubuntu-latest' }}
