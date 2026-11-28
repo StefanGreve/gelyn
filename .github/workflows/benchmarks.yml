@@ -1,0 +1,40 @@
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    name: Dry Run
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            src/Gelyn/packages.lock.json
+            .config/dotnet-tools.json
+
+      - name: Run Every Benchmark Once
+        run: make bench pattern='*' job=dry
+
+      - name: Upload Benchmark Logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-logs
+          path: artifacts/benchmarks/
+          if-no-files-found: error
