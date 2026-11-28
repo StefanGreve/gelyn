@@ -53,6 +53,7 @@ What a target does depends on the arguments below. Each is appended to the comma
 | `pattern=<glob>`    | `bench`                       | unset                  | Runs the benchmarks whose full name matches the glob     |
 | `job=<name>`        | `bench`                       | unset                  | Runs the named job: `dry`, `short`, `medium` or `long`   |
 | `runtime=<moniker>` | `bench`                       | unset                  | Runs under another runtime, such as `nativeaot10.0`      |
+| `out=<name>`        | `bench`                       | unset                  | Writes the reports to `artifacts/benchmarks/<name>`      |
 
 Each site in this repository builds through the `gelyn` target:
 
