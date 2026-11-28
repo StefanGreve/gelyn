@@ -10,8 +10,6 @@ internal static class MarkdownPages
 {
     private const int LongPageLines = 2000;
 
-    private const string PostBody = "\n## Heading\n\n- one\n- two\n- three\n\n> A quote of modest length.\n\n```csharp\nConsole.WriteLine(\"hi\");\n```\n";
-
     private const string ProseBeforeNote = """The parser reads every block in one pass and keeps the *intermediate tree* small. A second pass resolves **link targets** and drops ~~stale anchors~~ before the `layout_engine` writes the page. The cost grows with $x_{2} = 42$ and with the [section index](../index.md), which ""the build report"" lists, see www.example.com/notes. Each page cites its source[^""";
 
     private const string ProseAfterNote = "] and runs through the API.";
@@ -168,7 +166,7 @@ internal static class MarkdownPages
     {
         return name switch
         {
-            "post" => FrontMatterBlocks.SelectBlock("n100") + PostBody,
+            "post" => GeneratedSite.ComposePage("Post 0-2", 2),
             "long" => ComposeLongPage(),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No page has this name."),
         };
