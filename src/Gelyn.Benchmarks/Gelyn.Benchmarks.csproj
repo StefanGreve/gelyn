@@ -15,4 +15,8 @@
     <ProjectReference Include="../Gelyn/Gelyn.csproj" />
   </ItemGroup>
 
+  <ItemGroup Label="Shipped runtime">
+    <RuntimeHostConfigurationOption Include="System.Linq.Enumerable.IsSizeOptimized" Value="true" />
+  </ItemGroup>
+
 </Project>
