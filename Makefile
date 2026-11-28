@@ -1,5 +1,6 @@
 SOLUTION = Gelyn.slnx
 MAIN_PROJECT = ./src/Gelyn
+BENCHMARK_PROJECT = ./src/Gelyn.Benchmarks
 
 # A 32-bit make sees x86 and finds the host architecture in PROCESSOR_ARCHITEW6432.
 ifeq ($(OS),Windows_NT)
@@ -64,6 +65,12 @@ COMMA := ,
 CATEGORY_SEPARATOR := )|(Category=
 TEST_FILTER = $(if $(categories),--treenode-filter "/*/*/*/*[(Category=$(subst $(COMMA),$(CATEGORY_SEPARATOR),$(categories)))]")
 
+# A glob over benchmark names, such as *FrontMatter*. Without one, the benchmarks are listed and none runs.
+BENCH_FILTER = $(if $(pattern),--filter "$(pattern)",--list flat)
+
+# A job (dry, short, medium, long) and a runtime such as nativeaot10.0. Unset, the default job runs under the JIT.
+BENCH_OPTIONS = --artifacts artifacts/benchmarks $(if $(job),--job $(job)) $(if $(runtime),--runtimes $(runtime))
+
 SITE_CONFIG = ./$(project)/gelyn.json
 
 # Succeeds whether or not the tool is installed.
@@ -87,6 +94,9 @@ build:
 
 test: build
 	dotnet test --solution $(SOLUTION) --configuration Release --no-build $(TEST_FILTER)
+
+bench:
+	dotnet run --project $(BENCHMARK_PROJECT) --configuration Release -- $(BENCH_FILTER) $(BENCH_OPTIONS)
 
 publish:
 	dotnet publish $(MAIN_PROJECT) --runtime $(RID)
@@ -122,6 +132,6 @@ clean:
 	$(UNINSTALL_TOOL)
 	@$(CLEAR)
 
-.PHONY: setup build test publish install gelyn icon lint clean
+.PHONY: setup build test bench publish install gelyn icon lint clean
 
 $(V).SILENT:

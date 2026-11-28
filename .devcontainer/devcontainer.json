@@ -7,6 +7,8 @@
   "mounts": [
     "source=${devcontainerId}-gelyn-bin,target=${containerWorkspaceFolder}/src/Gelyn/bin,type=volume",
     "source=${devcontainerId}-gelyn-obj,target=${containerWorkspaceFolder}/src/Gelyn/obj,type=volume",
+    "source=${devcontainerId}-benchmarks-bin,target=${containerWorkspaceFolder}/src/Gelyn.Benchmarks/bin,type=volume",
+    "source=${devcontainerId}-benchmarks-obj,target=${containerWorkspaceFolder}/src/Gelyn.Benchmarks/obj,type=volume",
     "source=${devcontainerId}-schema-bin,target=${containerWorkspaceFolder}/src/Gelyn.Schema/bin,type=volume",
     "source=${devcontainerId}-schema-obj,target=${containerWorkspaceFolder}/src/Gelyn.Schema/obj,type=volume",
     "source=${devcontainerId}-tests-bin,target=${containerWorkspaceFolder}/src/Gelyn.Tests/bin,type=volume",

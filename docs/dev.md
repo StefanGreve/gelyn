@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-11-26
+revised: 2026-11-28
 description: Building from source, make targets, git hooks, theme development, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -23,6 +23,7 @@ Every target below is phony, and the recipes are silenced; `make V=1 <target>` e
 | `make setup`   | Local tools, the `git` hooks, the package restore, and the enforced `git` config.  |
 | `make build`   | `dotnet build` in Release, without restoring.                                      |
 | `make test`    | Depends on `build`, then `dotnet test` in Release without rebuilding.              |
+| `make bench`   | Runs the benchmarks `pattern` matches in Release, or lists them all without it.    |
 | `make publish` | `dotnet publish` of `src/Gelyn` for `RID`.                                         |
 | `make install` | Packs `src/Gelyn` for `RID` and installs it as a global tool, replacing any copy.  |
 | `make gelyn`   | Publishes, then builds or serves the site named by `project`.                      |
@@ -49,6 +50,9 @@ What a target does depends on the arguments below. Each is appended to the comma
 | `refresh=<seconds>` | `gelyn`                       | unset                  | Seconds between page reloads while serving               |
 | `RID=<rid>`         | `publish`, `install`, `gelyn` | host platform and arch | [Runtime identifier][known-rids] the binary is built for |
 | `categories=<list>` | `test`                        | unset                  | Runs the tests carrying any of the comma-separated ones  |
+| `pattern=<glob>`    | `bench`                       | unset                  | Runs the benchmarks whose full name matches the glob     |
+| `job=<name>`        | `bench`                       | unset                  | Runs the named job: `dry`, `short`, `medium` or `long`   |
+| `runtime=<moniker>` | `bench`                       | unset                  | Runs under another runtime, such as `nativeaot10.0`      |
 
 Each site in this repository builds through the `gelyn` target:
 
