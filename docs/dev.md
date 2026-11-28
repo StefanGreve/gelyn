@@ -2,7 +2,7 @@
 title: Development
 date: 2026-10-20
 revised: 2026-11-28
-description: Building from source, make targets, git hooks, theme development, the SDK pin, versioning, and deployment.
+description: Building from source, make targets, git hooks, benchmarks, theme development, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
 
@@ -149,6 +149,42 @@ an installed copy of that version would otherwise count as up to date.
 > A plain `dotnet pack` emits only the pointer package listing the per-architecture ones, so the matching RID
 > has to be packed as well. `Gelyn` resolves as a package id rather than a path, so `nuget.config` declares
 > `artifacts/nupkg` as the `local` source and maps `Gelyn*` to it.
+
+### Benchmarks
+
+`src/Gelyn.Benchmarks` measures single functions in process with [BenchmarkDotNet][benchmarkdotnet]: the front
+matter parser, the Markdown renderer, the page layout, and a warm build of a generated site. `make bench` lists the
+benchmarks, and `pattern` selects the ones to run:
+
+```sh
+make bench                                     # list every benchmark
+make bench pattern='*FrontMatter*' job=short   # run the front matter benchmarks in a short job
+```
+
+Every table shows the minimum beside the mean and the bytes allocated per operation. The reports go to
+`artifacts/benchmarks`, or to the folder below it that `out` names. The allocation per operation repeats from run to
+run, so it compares with earlier runs. A time compares only with runs of the same session on the same machine,
+because other load on the machine moves it from one session to the next. The benchmarks run under the JIT with the
+garbage collection and LINQ settings of the shipped binary. That binary is compiled with Native AOT, so its times
+can still differ.
+
+To measure a change, leave it uncommitted and pass a pattern and, optionally, a job to the comparison script:
+
+```sh
+scripts/compare-benchmarks.sh '*FrontMatter*' short
+```
+
+The script runs the matching benchmarks three times in one session: without the change, with it, and without it
+again. `git stash --include-untracked` sets the change aside for the runs without it, and the script restores it
+with its staged state afterwards, also when a run fails. It then prints the minimum and the allocation of every case
+in the three runs, how far the two runs without the change lie apart, and whether the change lies below, within or
+above that spread. Only a change outside the spread counts. The reports go to `artifacts/benchmarks/base-1`,
+`change` and `base-2`, replacing those of an earlier comparison. The script reads them with [`jq`][jq], which
+[Notes on Deployment](#notes-on-deployment) shows how to install on Windows.
+
+GitHub Actions never times a benchmark, because a hosted runner cannot reproduce a time from one run to the next.
+When started by hand, the `Benchmarks` workflow runs every benchmark once in the `dry` job, which shows that each
+one still builds and runs.
 
 ### Banned Symbols
 
@@ -357,3 +393,4 @@ winget install -e --id jqlang.jq
 [llms-txt]: https://llmstxt.org
 [jq]: https://jqlang.org
 [banned-api]: https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
+[benchmarkdotnet]: https://benchmarkdotnet.org
