@@ -152,39 +152,32 @@ an installed copy of that version would otherwise count as up to date.
 
 ### Benchmarks
 
-`src/Gelyn.Benchmarks` measures single functions in process with [BenchmarkDotNet][benchmarkdotnet]: the front
-matter parser, the Markdown renderer, the page layout, and a warm build of a generated site. `make bench` lists the
-benchmarks, and `pattern` selects the ones to run:
+`src/Gelyn.Benchmarks` measures the front matter parser, the Markdown renderer, the page layout and a warm build
+with [BenchmarkDotNet][benchmarkdotnet], under the JIT with the GC and LINQ settings of the shipped binary:
 
 ```sh
 make bench                                     # list every benchmark
-make bench pattern='*FrontMatter*' job=short   # run the front matter benchmarks in a short job
+make bench pattern='*FrontMatter*' job=short   # run the matching ones in a short job
 ```
 
-Every table shows the minimum beside the mean and the bytes allocated per operation. The reports go to
-`artifacts/benchmarks`, or to the folder below it that `out` names. The allocation per operation repeats from run to
-run, so it compares with earlier runs. A time compares only with runs of the same session on the same machine,
-because other load on the machine moves it from one session to the next. The benchmarks run under the JIT with the
-garbage collection and LINQ settings of the shipped binary. That binary is compiled with Native AOT, so its times
-can still differ.
+Each table shows the minimum and the bytes allocated per operation, and the reports go to `artifacts/benchmarks`.
+Allocations compare across runs, times only within one session on one machine.
 
-To measure a change, leave it uncommitted and pass a pattern and, optionally, a job to the comparison script:
+To measure an uncommitted change, run the comparison script with a pattern, a job and the number of rounds:
 
 ```sh
-scripts/compare-benchmarks.sh '*FrontMatter*' short
+scripts/compare-benchmarks.sh '*FrontMatter*' short     # allocations
+scripts/compare-benchmarks.sh '*FrontMatter*' short 5   # allocations and times, about 10 minutes
 ```
 
-The script runs the matching benchmarks three times in one session: without the change, with it, and without it
-again. `git stash --include-untracked` sets the change aside for the runs without it, and the script restores it
-with its staged state afterwards, also when a run fails. It then prints the minimum and the allocation of every case
-in the three runs, how far the two runs without the change lie apart, and whether the change lies below, within or
-above that spread. Only a change outside the spread counts. The reports go to `artifacts/benchmarks/base-1`,
-`change` and `base-2`, replacing those of an earlier comparison. The script reads them with [`jq`][jq], which
-[Notes on Deployment](#notes-on-deployment) shows how to install on Windows.
+The script stashes the change and alternates runs without and with it, so that every run of the change has a run
+without it on either side, and restores the change afterwards. A case gets a verdict when the change lies below or
+above both neighbors in every round. An exact allocation decides in one round. A time needs 5 rounds, because chance
+alone puts the change below both neighbors in a third of the rounds. The script reads the reports with [`jq`][jq]
+(see [Notes on Deployment](#notes-on-deployment)).
 
-GitHub Actions never times a benchmark, because a hosted runner cannot reproduce a time from one run to the next.
-When started by hand, the `Benchmarks` workflow runs every benchmark once in the `dry` job, which shows that each
-one still builds and runs.
+GitHub Actions never times a benchmark. The `Benchmarks` workflow, started by hand, runs every benchmark once in the
+`dry` job to check that each still runs.
 
 ### Banned Symbols
 

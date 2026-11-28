@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Compares an uncommitted change with the commit it is based on, in one session of BenchmarkDotNet runs on this
-# machine: the commit, the change, and the commit again. The two runs of the commit show how far a figure moves on
-# its own, so a change counts only outside their spread. docs/dev.md describes the workflow.
+# machine. The runs alternate between the commit and the change and start and end with the commit, so that every run
+# of the change lies between two runs of the commit. Such a run of the change and its two neighbors form a round.
+# docs/dev.md describes the workflow and the verdict.
 #
 # git stash sets the change aside for the runs of the commit, untracked files included, and the script restores it
 # with its staged state afterwards, also when a run fails or the script is stopped. A restore that fails leaves the
@@ -12,25 +13,28 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-readonly REPORTS_DIR="${REPO_ROOT}/artifacts/benchmarks"
-readonly RUNS=(base-1 change base-2)
+readonly SESSION_DIR="${REPO_ROOT}/artifacts/benchmarks/compare"
+readonly VERDICT_ROUNDS=5
 readonly STASH_MESSAGE="compare-benchmarks: the change under comparison"
 
 PATTERN=""
 JOB=""
+ROUNDS=1
 STASHED=""
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") <pattern> [job]
+Usage: $(basename "$0") <pattern> [job] [rounds]
 
   <pattern>    Glob over the benchmark names, as make bench takes it, such as '*FrontMatter*'.
-  [job]        BenchmarkDotNet job: dry, short, medium or long. Without one, the default job runs.
+  [job]        BenchmarkDotNet job: dry, short, medium, long, verylong or default. Defaults to default.
+  [rounds]     Runs of the change, each between two runs of the commit. Defaults to 1.
   -h, --help   Show this message.
 
-Runs the matching benchmarks without the uncommitted change, with it, and without it again, and prints the minimum
-time and the allocation per operation of every case. The reports go to artifacts/benchmarks/base-1, change and
-base-2, replacing those of an earlier comparison.
+Prints the minimum time and the allocation per operation of every case. A case gets a verdict when the change lies
+below or above both runs of the commit around it in every round. An allocation that repeats exactly decides in one
+round, a time from ${VERDICT_ROUNDS} rounds on, after a first run of the commit that is discarded. The reports go to
+artifacts/benchmarks/compare, replacing those of an earlier comparison.
 EOF
 }
 
@@ -65,33 +69,47 @@ run_benchmarks() {
     [[ -z "$STASHED" ]] || state="without the change"
 
     info "${run}: $(git rev-parse --short HEAD) ${state}"
-    rm -rf "${REPORTS_DIR:?}/${run}"
-    make bench "pattern=${PATTERN}" "job=${JOB}" "out=${run}"
-    compgen -G "${REPORTS_DIR}/${run}/results/*-report-full.json" >/dev/null || die "the ${run} run wrote no report."
+    make bench "pattern=${PATTERN}" "job=${JOB}" "out=compare/${run}"
+    compgen -G "${SESSION_DIR}/${run}/results/*-report-full.json" >/dev/null || die "the ${run} run wrote no report."
 }
 
 list_cases() {
-    jq -r --arg run "$1" '
+    local run="$1"
+    jq -r --arg side "${run%-*}" --arg round "${run##*-}" '
         .Benchmarks[]
-        | [$run, "\(.Type).\(.Method)(\(.Parameters))", .Statistics.Min, .Memory.BytesAllocatedPerOperation]
+        | [$side, $round, "\(.Type).\(.Method)(\(.Parameters))", .Statistics.Min, .Memory.BytesAllocatedPerOperation]
         | @tsv
-    ' "${REPORTS_DIR}/$1"/results/*-report-full.json
+    ' "${SESSION_DIR}/${run}"/results/*-report-full.json
 }
 
 # jq on Windows ends its lines with CRLF, so every line loses its carriage return before awk splits it.
 print_comparison() {
-    local run
-    for run in "${RUNS[@]}"; do
-        list_cases "$run"
-    done | awk '
-        BEGIN { FS = "\t" }
+    local round
+    {
+        for (( round = 1; round <= ROUNDS + 1; round++ )); do
+            list_cases "base-${round}"
+        done
+        for (( round = 1; round <= ROUNDS; round++ )); do
+            list_cases "change-${round}"
+        done
+    } | awk -v rounds="$ROUNDS" -v verdict_rounds="$VERDICT_ROUNDS" '
+        BEGIN { FS = "\t"; rounds += 0; verdict_rounds += 0 }
         { sub(/\r$/, "") }
-        !($2 in seen) {
-            seen[$2] = 1
-            cases[++count] = $2
-            if (length($2) > width) width = length($2)
+        !($3 in seen) {
+            seen[$3] = 1
+            cases[++count] = $3
+            if (length($3) > width) width = length($3)
         }
-        { minimum[$1, $2] = $3; allocated[$1, $2] = $4 }
+        { minimum[$1, $2, $3] = $4; allocated[$1, $2, $3] = $5 }
+
+        function median(list, n,    i, j, value, sorted) {
+            for (i = 1; i <= n; i++) {
+                value = list[i]
+                for (j = i - 1; j >= 1 && sorted[j] > value; j--) sorted[j + 1] = sorted[j]
+                sorted[j + 1] = value
+            }
+            return n % 2 ? sorted[(n + 1) / 2] : (sorted[n / 2] + sorted[n / 2 + 1]) / 2
+        }
 
         function format_time(nanoseconds) {
             if (nanoseconds < 1e3) return sprintf("%.2f ns", nanoseconds)
@@ -111,40 +129,62 @@ print_comparison() {
         }
 
         function format_value(value, unit) {
-            if (value == "") return "-"
-            return unit == "time" ? format_time(value + 0) : format_bytes(value + 0)
+            return unit == "time" ? format_time(value) : format_bytes(value)
         }
 
-        function format_ratio(difference, reference, format) {
-            if (reference == 0) return difference == 0 ? sprintf(format, 0) : "-"
-            return sprintf(format, difference / reference * 100)
-        }
-
-        function print_table(title, values, unit,    format, i, name, first, change, second, low, high, mean, verdict) {
-            format = "%-" width "s  %12s  %12s  %12s  %7s  %10s  %s\n"
-            printf format, title, "base-1", "change", "base-2", "spread", "difference", "verdict"
-            for (i = 1; i <= count; i++) {
-                name = cases[i]
-                first = values["base-1", name]
-                change = values["change", name]
-                second = values["base-2", name]
-                if (first == "" || change == "" || second == "") {
-                    printf format, name, format_value(first, unit), format_value(change, unit),
-                        format_value(second, unit), "-", "-", "missing"
+        function print_table(title, values, unit,    format, c, name, i, complete, bases, changes, differences,
+                             undefined, low, high, mean, lowest, highest, below, above, spread, difference, verdict) {
+            format = "%-" width "s  %12s  %12s  %7s  %10s  %5s  %5s  %s\n"
+            printf format, title, "commit", "change", "spread", "difference", "below", "above", "verdict"
+            for (c = 1; c <= count; c++) {
+                name = cases[c]
+                complete = 1
+                for (i = 1; i <= rounds + 1; i++) {
+                    if (values["base", i, name] == "") complete = 0
+                    bases[i] = values["base", i, name] + 0
+                }
+                for (i = 1; i <= rounds; i++) {
+                    if (values["change", i, name] == "") complete = 0
+                    changes[i] = values["change", i, name] + 0
+                }
+                if (!complete) {
+                    printf format, name, "-", "-", "-", "-", "-", "-", "missing"
                     continue
                 }
-                first += 0
-                change += 0
-                second += 0
-                low = first < second ? first : second
-                high = first < second ? second : first
-                mean = (first + second) / 2
-                verdict = "within"
-                if (change < low) verdict = "below"
-                if (change > high) verdict = "above"
-                printf format, name, format_value(first, unit), format_value(change, unit),
-                    format_value(second, unit), format_ratio(high - low, low, "%.1f %%"),
-                    format_ratio(change - mean, mean, "%+.1f %%"), verdict
+
+                below = 0
+                above = 0
+                undefined = 0
+                for (i = 1; i <= rounds; i++) {
+                    low = bases[i] < bases[i + 1] ? bases[i] : bases[i + 1]
+                    high = bases[i] < bases[i + 1] ? bases[i + 1] : bases[i]
+                    mean = (bases[i] + bases[i + 1]) / 2
+                    if (changes[i] < low) below++
+                    if (changes[i] > high) above++
+                    if (mean == 0 && changes[i] != 0) undefined = 1
+                    differences[i] = mean == 0 ? 0 : (changes[i] - mean) / mean * 100
+                }
+
+                lowest = bases[1]
+                highest = bases[1]
+                for (i = 2; i <= rounds + 1; i++) {
+                    if (bases[i] < lowest) lowest = bases[i]
+                    if (bases[i] > highest) highest = bases[i]
+                }
+                spread = "-"
+                if (lowest > 0) spread = sprintf("%.1f %%", (highest - lowest) / lowest * 100)
+                if (highest == 0) spread = "0.0 %"
+                difference = undefined ? "-" : sprintf("%+.1f %%", median(differences, rounds))
+
+                verdict = "-"
+                if (lowest == highest || rounds >= verdict_rounds) {
+                    verdict = "none"
+                    if (below == rounds) verdict = "lower"
+                    if (above == rounds) verdict = "higher"
+                }
+
+                printf format, name, format_value(median(bases, rounds + 1), unit),
+                    format_value(median(changes, rounds), unit), spread, difference, below, above, verdict
             }
         }
 
@@ -153,9 +193,12 @@ print_comparison() {
             print ""
             print_table("Allocated", allocated, "bytes")
             print ""
-            print "spread: how far the two runs without the change lie apart"
-            print "difference: the change against the mean of those two runs"
-            print "verdict: where the change lies against the spread; only below or above counts"
+            print "commit, change: the median of the commit runs and of the change runs"
+            print "spread: how far the commit runs lie apart"
+            print "difference: the median of each change run against the mean of the two commit runs around it"
+            print "below, above: the rounds in which the change run lies below or above both commit runs around it"
+            print "verdict: lower or higher when every round agrees, otherwise none. It stays - while the commit runs"
+            printf "  differ and the session has fewer than %d rounds\n", verdict_rounds
         }
     '
 }
@@ -165,28 +208,46 @@ main() {
         -h|--help) usage; exit 0 ;;
         "") usage >&2; die "a pattern is required." ;;
     esac
-    [[ $# -le 2 ]] || { usage >&2; die "expected at most two arguments."; }
+    [[ $# -le 3 ]] || { usage >&2; die "expected at most three arguments."; }
 
     PATTERN="$1"
     JOB="${2:-}"
+    ROUNDS="${3:-1}"
+    [[ "$ROUNDS" =~ ^[1-9][0-9]*$ ]] || die "rounds must be a positive whole number."
 
     command -v jq >/dev/null || die "jq is not installed."
     cd "$REPO_ROOT"
     [[ -n "$(git status --porcelain)" ]] || die "there is no uncommitted change to compare."
 
+    local runs=$(( 2 * ROUNDS + 1 ))
+    if (( ROUNDS >= VERDICT_ROUNDS )); then
+        runs=$(( runs + 1 ))
+    fi
+    info "${runs} runs of '${PATTERN}' in the ${JOB:-default} job for ${ROUNDS} round(s)"
+
     trap restore_change EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
 
+    rm -rf "${SESSION_DIR:?}"
     stash_change
+
+    # BenchmarkDotNet warms up each benchmark process, not the machine, whose first run of a session can be faster.
+    if (( ROUNDS >= VERDICT_ROUNDS )); then
+        run_benchmarks warm-up
+    fi
+
     run_benchmarks base-1
-    restore_change
-    run_benchmarks change
-    stash_change
-    run_benchmarks base-2
+    local round
+    for (( round = 1; round <= ROUNDS; round++ )); do
+        restore_change
+        run_benchmarks "change-${round}"
+        stash_change
+        run_benchmarks "base-$(( round + 1 ))"
+    done
     restore_change
 
-    info "The reports are in artifacts/benchmarks/base-1, change and base-2."
+    info "The reports are in artifacts/benchmarks/compare."
     print_comparison
 }
 
