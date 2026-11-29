@@ -21,6 +21,8 @@ handled from then on.
 - Address one concern per pull request. A bug fix, a rename, and a dependency bump are three pull requests,
   not one, so that each can be reviewed and reverted on its own.
 - Include tests for every behavior the change affects.
+- Keep the names of benchmark classes, methods, parameters, and parameter values. Results are matched by name, so
+  a renamed case loses its earlier results, and the [comparison script][docs-benchmarks] reports it as missing.
 - Discuss a change that breaks existing sites, such as a renamed setting or different generated HTML, under
   [Ideas][discussions-ideas] before you write it. Versions follow [Semantic Versioning][semver], so a breaking
   change may be held back until the next release that can carry it.
@@ -44,6 +46,7 @@ handled from then on.
 [changelog]: CHANGELOG.md
 [commit-signing]: https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification
 [discussions-ideas]: https://github.com/StefanGreve/gelyn/discussions/categories/ideas
+[docs-benchmarks]: https://stefangreve.github.io/gelyn/dev.html#benchmarks
 [docs-dev]: https://stefangreve.github.io/gelyn/dev.html
 [docs-themes]: https://stefangreve.github.io/gelyn/dev.html#theme-development
 [issues]: https://github.com/StefanGreve/gelyn/issues

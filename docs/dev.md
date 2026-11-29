@@ -161,20 +161,23 @@ make bench pattern='*FrontMatter*' job=short   # run the matching ones in a shor
 ```
 
 Each table shows the minimum and the bytes allocated per operation, and the reports go to `artifacts/benchmarks`.
-Allocations compare across runs, times only within one session on one machine.
+Allocations compare across runs, times only within one session on one machine. Besides BenchmarkDotNet's jobs, `job`
+takes `tuned`: the default job with 15 to 20 iterations of 250 ms.
 
-To measure an uncommitted change, run the comparison script with a pattern, a job and the number of rounds:
+To measure an uncommitted change, run the comparison script with a pattern, a job, `tuned` unless given, and the
+number of rounds:
 
 ```sh
-scripts/compare-benchmarks.sh '*FrontMatter*' short     # allocations
-scripts/compare-benchmarks.sh '*FrontMatter*' short 5   # allocations and times, about 10 minutes
+scripts/compare-benchmarks.sh '*FrontMatter*'           # allocations
+scripts/compare-benchmarks.sh '*FrontMatter*' tuned 5   # allocations and times, about 12 minutes
 ```
 
 The script stashes the change and alternates runs without and with it, so that every run of the change has a run
 without it on either side, and restores the change afterwards. A case gets a verdict when the change lies below or
 above both neighbors in every round. An exact allocation decides in one round. A time needs 5 rounds, because chance
-alone puts the change below both neighbors in a third of the rounds. The script reads the reports with [`jq`][jq]
-(see [Notes on Deployment](#notes-on-deployment)).
+alone puts the change below both neighbors in a third of the rounds. Commit a new or changed benchmark and any change
+to the Makefile before a session, since the stash would take them along. The script reads the reports with
+[`jq`][jq] (see [Notes on Deployment](#notes-on-deployment)).
 
 GitHub Actions never times a benchmark. The `Benchmarks` workflow, started by hand, runs every benchmark once in the
 `dry` job to check that each still runs.

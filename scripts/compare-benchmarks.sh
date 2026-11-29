@@ -27,7 +27,7 @@ usage() {
 Usage: $(basename "$0") <pattern> [job] [rounds]
 
   <pattern>    Glob over the benchmark names, as make bench takes it, such as '*FrontMatter*'.
-  [job]        BenchmarkDotNet job: dry, short, medium, long, verylong or default. Defaults to default.
+  [job]        Job, as make bench takes it: dry, short, medium, long, verylong, default or tuned. Defaults to tuned.
   [rounds]     Runs of the change, each between two runs of the commit. Defaults to 1.
   -h, --help   Show this message.
 
@@ -211,7 +211,7 @@ main() {
     [[ $# -le 3 ]] || { usage >&2; die "expected at most three arguments."; }
 
     PATTERN="$1"
-    JOB="${2:-}"
+    JOB="${2:-tuned}"
     ROUNDS="${3:-1}"
     [[ "$ROUNDS" =~ ^[1-9][0-9]*$ ]] || die "rounds must be a positive whole number."
 
@@ -223,7 +223,7 @@ main() {
     if (( ROUNDS >= VERDICT_ROUNDS )); then
         runs=$(( runs + 1 ))
     fi
-    info "${runs} runs of '${PATTERN}' in the ${JOB:-default} job for ${ROUNDS} round(s)"
+    info "${runs} runs of '${PATTERN}' in the ${JOB} job for ${ROUNDS} round(s)"
 
     trap restore_change EXIT
     trap 'exit 130' INT

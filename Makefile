@@ -71,8 +71,12 @@ BENCH_FILTER = $(if $(pattern),--filter "$(pattern)",--list flat)
 # A folder below artifacts/benchmarks for the reports, such as base-1, which keeps the runs of a comparison apart.
 BENCH_ARTIFACTS = artifacts/benchmarks$(if $(out),/$(out))
 
-# A job (dry, short, medium, long). Unset, the default job runs.
-BENCH_OPTIONS = --artifacts $(BENCH_ARTIFACTS) $(if $(job),--job $(job))
+# A job (dry, short, medium, long, tuned). Unset, the default job runs. BenchmarkDotNet knows no tuned job, so tuned
+# passes the options that give the default job 15 to 20 iterations of 250 ms.
+BENCH_TUNED = --iterationTime 250 --minIterationCount 15 --maxIterationCount 20
+BENCH_JOB = $(if $(filter tuned,$(job)),$(BENCH_TUNED),$(if $(job),--job $(job)))
+
+BENCH_OPTIONS = --artifacts $(BENCH_ARTIFACTS) $(BENCH_JOB)
 
 SITE_CONFIG = ./$(project)/gelyn.json
 
