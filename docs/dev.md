@@ -73,6 +73,17 @@ or GitHub Codespaces, and `make setup` runs once the container is created, so th
 the first commit. The image installs the SDK that `global.json` names, so the container carries no version of its
 own.
 
+Outside VS Code, the [Dev Containers CLI][devcontainer-cli] starts the container and runs commands in it. Docker's
+engine has to be running first, and on Windows it takes a moment after Docker Desktop starts:
+
+```powershell
+Start-Process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . bash -c "scripts/compare-benchmarks.sh '*FrontMatter*'"
+```
+
+Benchmark results from the container compare only with other runs in the container.
+
 Each project's `bin` and `obj` live in Docker volumes of their own, so a build in the container and a build on the
 host never share output. Without that, the container would fail on `obj` files a Windows build left behind, which
 it may write but whose timestamps it may not set. To work in the container alone, **Dev Containers: Clone
@@ -402,3 +413,4 @@ argument against the current directory:
 [jq]: https://jqlang.org
 [banned-api]: https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
 [benchmarkdotnet]: https://benchmarkdotnet.org
+[devcontainer-cli]: https://github.com/devcontainers/cli
