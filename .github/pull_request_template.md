@@ -9,6 +9,10 @@ is one, as "Closes #000".
 
 ## Checklist
 
+<!--
+Do not remove this section. The maintainer automatically declines a pull request that does not fill it out.
+-->
+
 - [ ] I have read the [Contributing Guidelines](https://github.com/StefanGreve/gelyn/blob/master/CONTRIBUTING.md)
 - [ ] The documentation in `docs/`, and the summaries and examples of the options types that `gelyn.schema.json`
       is generated from, match the new behavior.
