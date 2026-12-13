@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-11-29
+revised: 2026-12-13
 description: Building from source, make targets, git hooks, benchmarks, theme development, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -118,6 +118,14 @@ dotnet test
 Tests use [`TUnit`][tunit], which runs on [`Microsoft.Testing.Platform`][mtp]; its [documentation][tunit-docs]
 covers the authoring conventions this suite follows.
 A [`Husky.Net`][husky] `pre-push` hook runs the same suite before every push.
+
+Each hook runs one task group of `.husky/task-runner.json`, so a hook also runs without `git`:
+
+```sh
+dotnet husky run --group pre-commit
+```
+
+`--group pre-push` runs the other hook the same way.
 
 Every test carries a category from `src/Gelyn.Tests/Categories.cs`, on itself or on its class: `architecture`,
 `integration` for a test on the disk, the network or the process environment, `internal` for the rest, `meta`
