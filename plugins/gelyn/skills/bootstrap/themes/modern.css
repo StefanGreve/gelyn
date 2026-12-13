@@ -42,6 +42,7 @@ main {
     max-width: var(--measure);
     margin-inline: auto;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     row-gap: 1.4rem;
 
