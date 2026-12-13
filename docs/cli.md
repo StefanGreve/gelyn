@@ -55,8 +55,60 @@ A [`BaseUrl`](configuration.md#base-url) with a path moves the site under that p
 `https://example.com/blog`, the site starts at `http://127.0.0.1:9624/blog/`. The root redirects there, and
 every other path outside it gets the not-found page.
 
-What the rebuild loop does with a change, and what it does with one that fails to build, is covered under
-[Preview](usage.md#preview).
+### Rebuild loop
+
+After the first build, `gelyn serve` reports each rebuild on one line:
+
+```text
+Processed 8 file(s) in 3.52 ms.
+Serving HTTP on 127.0.0.1 port 9624 (http://127.0.0.1:9624/) ...
+rebuilt 8 file(s) in 4.19 ms after content/about.md changed.
+```
+
+A rebuild reports that one line however many files it wrote, where `gelyn build` reports one line per file.
+Several entries changing inside the same window are reported by number rather than by name, as
+`rebuilt 8 file(s) in 5.10 ms after 3 entries changed.`
+
+A rebuild does not reload your browser. `--refresh` asks the browser to reload itself on a timer instead, so
+that each pass picks up whatever the last rebuild wrote:
+
+```sh
+gelyn serve --refresh 2
+```
+
+The interval is sent as a `Refresh` header on HTML responses alone, so a stylesheet, a script or an image is
+left to the page that links it rather than fetched on a schedule of its own. The response body is untouched,
+which keeps the page you preview byte-identical to the one in `_site`, and without the option nothing carries
+the header at all. A page served from `404.html` carries it as well, which is what you want while writing the
+page that is missing: create the file, and the next pass lands on it. Each pass is a request like any other,
+so the request log grows a line per interval.
+
+A change starts a 150 ms window, and everything reported inside it is rebuilt once. The window opens with that
+first change rather than restarting with each one after it, which has two consequences. A burst is one rebuild,
+so saving ten times in a second collapses into a single pass, as does an editor saving through a temporary file
+and a rename. A steady stream of saves, on the other hand, is rebuilt about once per window rather than once
+you stop typing, because the rebuild is never postponed for as long as the editing lasts.
+
+A rebuild that fails writes one `error:` line per problem and keeps serving what it last built, so the server
+stays up and your browser keeps showing whatever the previous rebuild produced. The next change is rebuilt either
+way. That covers front matter that Gelyn can't read, a `gelyn.json` that doesn't parse, a value in it the
+binder can't convert to the type of its setting, and a value the validator rejects once it can. A rejected
+`gelyn.json` leaves the settings of the last successful load in force, so the next change to a page is built
+with those until you fix the file:
+
+```text
+error: BaseUrl must be an absolute http or https URL, such as 'https://example.com/blog'.
+rebuilt 8 file(s) in 4.07 ms after content/about.md changed.
+```
+
+A change to `gelyn.json` is reloaded before the rebuild that follows it, so a new `Title` reaches the next page
+Gelyn writes. The directory settings and the path of `BaseUrl` are the exception, because the watcher and the
+server stay bound to the directories and the path the command started against: change `ContentDirectory`,
+`OutputDirectory` or the path of `BaseUrl` and Gelyn says so rather than rebuilding against them.
+
+```text
+warning: ContentDirectory changed. Restart gelyn serve to pick that up.
+```
 
 ## Request log
 
@@ -90,7 +142,7 @@ These are the only `build` options `clean` takes, because it builds nothing. Pas
 the content directory, so it never removes your sources.
 
 `gelyn build --clean` removes the output directory the same way and then builds. A plain build keeps entries
-whose name starts with a dot and symbolic links, as described under [Rebuilds](usage.md#rebuilds), and `--clean` is
+whose name starts with a dot and symbolic links, as described under [Rebuilds](content.md#rebuilds), and `--clean` is
 how you clear those in one step. It is off by default.
 
 ```sh

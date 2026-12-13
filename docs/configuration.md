@@ -62,7 +62,7 @@ otherwise ignore in silence.
 > [!WARNING]
 > A build deletes every file in `OutputDirectory` that it didn't write, so point it at a directory that holds
 > nothing else. Only an entry whose name starts with a dot and a symbolic link are left alone. See
-> [Rebuilds](usage.md#rebuilds).
+> [Rebuilds](content.md#rebuilds).
 
 Gelyn resolves both directories against the content root, which is the directory you run `gelyn` from unless
 the `DOTNET_CONTENTROOT` environment variable points somewhere else. A relative `DOTNET_CONTENTROOT` resolves
@@ -141,7 +141,7 @@ Two switches have to be on, and a page is in the feed only if it says so:
 | `EnableFeed: true` | The feature is off by default.                                                       |
 | `BaseUrl`          | Every entry needs an absolute URL, and only `BaseUrl` supplies the origin.           |
 | `enableFeed: true` | In the front matter of each page you want syndicated. Nothing is syndicated for you. |
-| `date`             | Atom dates every entry, so a draft is never one. Dates are covered in `usage.md`.    |
+| `date`             | Atom dates every entry, so a draft is never one. See [Dates](content.md#dates).      |
 
 Nothing above fails a build. Gelyn writes no feed and warns once if `BaseUrl` is unset or no page qualifies,
 and names any page that asks for the feed without declaring a `date`.
@@ -304,12 +304,12 @@ error: Theme must name a bundled theme: classic, modern.
 ```
 
 A theme styles every page alike. A page that needs more, such as a not-found page, links a stylesheet of its own
-through its front matter, as [Declared by a page](usage.md#declared-by-a-page) describes.
+through its front matter, as [Declared by a page](shell.md#declared-by-a-page) describes.
 
 ## Comments
 
 `Giscus` names the GitHub Discussions backend that comment threads live in. A page opts in with
-`enableComments` in its front matter, which [Usage](usage.md#comments) covers. While `Giscus` is unset, no page
+`enableComments` in its front matter, which [Page shell](shell.md#comments) covers. While `Giscus` is unset, no page
 renders a thread, whatever its front matter says.
 
 ```json

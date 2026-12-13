@@ -15,7 +15,7 @@ readonly CONTENT_DIR="${REPO_ROOT}/docs"
 readonly CONFIG="${CONTENT_DIR}/gelyn.json"
 
 # In reading order. dev.md addresses contributors, so the index lists it as optional and the bundle omits it.
-readonly PAGES=(index usage configuration cli)
+readonly PAGES=(index content markdown shell recipes configuration cli)
 
 BASE_URL=""
 REPOSITORY_URL=""

@@ -25,7 +25,7 @@ Front matter
 
 Headings get GitHub style identifiers, so [Tables](#tables) links within the page.
 
-Citations, figures and alphabetic lists are enabled too. The table in `usage.md` has them.
+Citations, figures and alphabetic lists are enabled too. The table in `markdown.md` has them.
 
 ## Code
 

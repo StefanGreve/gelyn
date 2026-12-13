@@ -96,8 +96,14 @@ Read these before answering a question about a key or a syntax, and do not subst
 
 - [`configuration.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/configuration.md) -
   every setting, its default, and the layer that overrides it
-- [`usage.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/usage.md) - front matter keys,
-  the full Markdig extension table, navigation, stylesheets, math, diagrams
+- [`content.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/content.md) - the content
+  tree, front matter keys, dates, navigation, the table of documents, the not found page
+- [`markdown.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/markdown.md) - the full
+  Markdig extension table, math, diagrams, syntax highlighting
+- [`shell.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/shell.md) - the document shell,
+  stylesheets, scripts, favicon, comments
+- [`recipes.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/recipes.md) - serving KaTeX
+  and Mermaid without a CDN, dark diagrams, highlighted code colors, script order
 - [`cli.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/cli.md) - commands, flags, exit
   codes
 

@@ -1,0 +1,172 @@
+---
+title: Recipes
+date: 2026-12-13
+description: Step-by-step answers to common tasks, such as serving KaTeX and Mermaid from your own site.
+enableSyntaxHighlighting: true
+---
+
+# Recipes
+
+[TOC]
+
+Each recipe solves one task with the mechanisms that [Page shell](shell.md) describes. These matter here:
+
+- **Placement.** A `.css` or `.js` file in the content tree is linked from every page in its directory and below,
+  outermost directory first and in [ordinal name order](content.md#navigation) within a directory.
+- **Declaration.** The `stylesheets` and `scripts` front matter keys link a file on one page, after the placed
+  ones and in the order you list them.
+
+Every script, placed or declared, is written as `<script defer src="...">`, so it runs once the document is
+parsed. Paths below assume a page at the root of the content directory. Gelyn resolves a declared path against
+the directory of the page, so for a page in `blog/` you write `../assets/katex/katex.min.css`.
+
+## Serve KaTeX from your own site
+
+`enableMathRendering` loads KaTeX from jsDelivr. To make no third-party request, serve the files yourself:
+
+1. Leave `enableMathRendering` unset.
+2. Get the `katex` package from npm or from a KaTeX release archive. Its version replaces `KaTeXVersion`, which
+   applies only to the CDN tags.
+3. Copy these files into `content/assets/katex/`, keeping `fonts/` beside the stylesheet that loads from it.
+   `auto-render.min.js` sits under `dist/contrib/` in the package, and `fonts/`, `katex.min.css` and
+   `katex.min.js` under `dist/`:
+
+   ```text
+   content/
+       assets/
+           katex/
+               fonts/
+               katex.min.css
+               katex.min.js
+               auto-render.min.js
+               render-math.js
+   ```
+
+4. Write `render-math.js` yourself. It holds the one line that the `onload` attribute of the CDN tag runs
+   otherwise:
+
+   ```js
+   renderMathInElement(document.body);
+   ```
+
+5. Declare the files on each page that carries math, the library first:
+
+   ```markdown
+   ---
+   stylesheets: [assets/katex/katex.min.css]
+   scripts: [assets/katex/katex.min.js, assets/katex/auto-render.min.js, assets/katex/render-math.js]
+   ---
+   ```
+
+Gelyn copies `assets/` to the output like any other directory. It holds no page, so placement links none of
+these files, and a page without math loads nothing.
+
+## Serve Mermaid from your own site
+
+`enableDiagramRendering` loads Mermaid from jsDelivr. To make no third-party request, serve it yourself:
+
+1. Leave `enableDiagramRendering` unset.
+2. Copy `dist/mermaid.min.js` of the `mermaid` package to `content/assets/mermaid.min.js`.
+3. Declare it on each page that carries a diagram:
+
+   ```markdown
+   ---
+   scripts: [assets/mermaid.min.js]
+   ---
+   ```
+
+That file is a plain script, which draws every diagram on `load` by itself. It holds every diagram type in one
+download of about 5 MB, where the module that `enableDiagramRendering` writes fetches only the ones a page uses.
+
+A theme's script runs before every declared one, so the `modern` theme does not see a self-hosted Mermaid and
+draws its diagrams light. To follow the dark preference, use the script of the next recipe and declare it after
+Mermaid.
+
+## Follow the dark preference in Mermaid
+
+With `enableDiagramRendering`, the `modern` theme does this for you. With `classic` or a stylesheet of your own,
+Mermaid draws every diagram in its light theme. Save this script as `content/mermaid-theme.js`, so that
+placement links it from every page:
+
+```js
+(() => {
+    const mermaid = window.mermaid;
+
+    if (mermaid == null) {
+        return;
+    }
+
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => mermaid.initialize({ startOnLoad: true, theme: dark.matches ? "dark" : "default" });
+    const sources = new Map();
+
+    for (const diagram of document.querySelectorAll("pre.mermaid")) {
+        sources.set(diagram, diagram.textContent);
+    }
+
+    apply();
+
+    dark.addEventListener("change", async () => {
+        for (const [diagram, source] of sources) {
+            diagram.textContent = source;
+            diagram.removeAttribute("data-processed");
+        }
+
+        apply();
+        await mermaid.run();
+    });
+})();
+```
+
+The script returns at once on a page that loads no Mermaid. On a page that does, it runs after the module that
+`enableDiagramRendering` writes and before the `load` event, on which Mermaid draws, so its theme applies to the
+first drawing. A drawing replaces each `<pre>` with SVG and discards its source, so the script copies every
+source first and restores it when the preference changes, such as when macOS switches its appearance at dusk
+under a tab left open.
+
+With a self-hosted Mermaid, a placed script runs too early to see it. Save the script as
+`content/assets/mermaid-theme.js` instead, and declare it after Mermaid:
+
+```markdown
+---
+scripts: [assets/mermaid.min.js, assets/mermaid-theme.js]
+---
+```
+
+## Color highlighted code
+
+With `enableSyntaxHighlighting`, every token carries both of Shiki's palettes as custom properties and no color
+of its own. The `modern` theme applies them. With `classic` or a stylesheet of your own, the blocks stay the
+color of your text until a rule applies them. Add these rules to a placed stylesheet, such as
+`content/styles.css`:
+
+```css
+:root {
+    color-scheme: light dark;
+}
+
+.shiki {
+    background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+}
+
+.shiki,
+.shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+```
+
+`light-dark()` picks the first value under a light `color-scheme` and the second under a dark one, so drop the
+`:root` rule if your stylesheet already sets a scheme. If blocks stay uncolored under `modern`, check that the
+page declares `enableSyntaxHighlighting` and that the info string names a language Shiki bundles, as
+[Syntax highlighting](markdown.md#syntax-highlighting) describes.
+
+## Load scripts in dependency order
+
+Several scripts in one directory load in ordinal name order, which has nothing to do with dependency order. With
+`katex.min.js` and `auto-render.min.js` in `content/`, `auto-render.min.js` loads first and runs before the
+library it needs. Fix the order in one of these ways:
+
+- Name the files so the order agrees with the dependency, such as `1-katex.min.js` and `2-auto-render.min.js`.
+- Put the library one directory up, where placement reaches it first.
+- Move both into a directory without pages, and declare them in the order they need to run, as
+  [Serve KaTeX from your own site](#serve-katex-from-your-own-site) does.

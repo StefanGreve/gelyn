@@ -94,10 +94,11 @@ gelyn serve --refresh 2 --launch-browser
 
 ## Where to go next
 
-[Usage](usage.md) is the reference for what Gelyn does with a content tree: front matter, page titles, the
-navigation, the cascade that links your stylesheets and scripts, and every Markdown extension it renders.
-[Configuration](configuration.md) lists every setting and the layers it can come from, and [CLI](cli.md)
-covers the options, the request log and the exit codes a run reports.
+[Content](content.md) covers what Gelyn does with a content tree: front matter, dates, page titles and the
+navigation. [Markdown](markdown.md) lists every extension it renders, and [Page shell](shell.md) the document
+around each page, with the cascade that links your stylesheets and scripts. [Recipes](recipes.md) solves
+common tasks step by step. [Configuration](configuration.md) lists every setting and the layers it can come
+from, and [CLI](cli.md) covers the options, the request log and the exit codes a run reports.
 
 The [repository][repository] also carries a complete site under `example/` to read through. Generate it from
 the repository root, which is what `example/gelyn.json` resolves its relative paths against:
