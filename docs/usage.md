@@ -1,7 +1,7 @@
 ---
 title: Usage
 date: 2026-10-19
-revised: 2026-11-28
+revised: 2026-12-13
 description: The content tree, front matter, and the Markdown extensions Gelyn renders.
 enableSyntaxHighlighting: true
 ---
@@ -17,8 +17,9 @@ templates and maintain no manifest. One command builds it:
 gelyn build
 ```
 
-Settings and the layers they come from are documented in `configuration.md`, and streams, exit codes, and tab
-completion in `cli.md`. This page covers what Gelyn does with a content tree once you point it at one.
+Settings and the layers they come from are documented in [Configuration](configuration.md), and streams, exit
+codes, and tab completion in [CLI](cli.md). This page covers what Gelyn does with a content tree once you point it
+at one.
 
 ## Content tree
 
@@ -878,7 +879,7 @@ it by diff.
 ## Preview
 
 `gelyn serve` builds your site, serves it on loopback, and builds it again as you write. Its options, its
-request log, and its exit codes are covered in `cli.md`; this section is the rebuild loop itself.
+request log, and its exit codes are covered in [CLI](cli.md#serve); this section is the rebuild loop itself.
 
 ```text
 Processed 8 file(s) in 3.52 ms.

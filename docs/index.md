@@ -1,12 +1,12 @@
 ---
-title: Gelyn
+title: Getting started
 date: 2026-10-25
-revised: 2026-11-07
+revised: 2026-12-13
 description: A static site generator that turns a folder of Markdown into a website.
 enableSyntaxHighlighting: true
 ---
 
-# Getting Started
+# Getting started
 
 Gelyn turns a folder of Markdown into a website. The name and the position of each file decide what it
 becomes, so you write no templates and maintain no manifest. This page takes you from an empty directory to
@@ -60,7 +60,7 @@ because it defaults to `Gelyn` and labels the banner on every page. Put this bes
 }
 ```
 
-Two more are worth knowing about this early:
+A few more are worth knowing about this early:
 
 | Setting       | Default   | Set it when                                                                 |
 | ------------- | --------- | --------------------------------------------------------------------------- |

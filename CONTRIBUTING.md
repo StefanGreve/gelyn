@@ -1,11 +1,11 @@
-# How to Contribute
+# How to contribute
 
 Gelyn is still in a pre-release stage in which the command surface, the configuration schema, and the
 generated HTML all change without notice, so outside contributions are not being accepted yet. This will
 change once the first stable release ships. The guidelines below describe how issues and pull requests are
 handled from then on.
 
-## Reporting an Issue
+## Reporting an issue
 
 - Search the [issue list][issues] first, so that a bug which is already reported or fixed does not get a
   second issue.
@@ -14,7 +14,7 @@ handled from then on.
   own is the most useful attachment.
 - Report a vulnerability privately instead, as described in the [security policy][security].
 
-## Submitting a Pull Request
+## Submitting a pull request
 
 - Look through the open [pull requests][pulls] and [issues][issues] before you start, in case the change has
   been discussed already or is implemented but not yet released.
@@ -27,7 +27,7 @@ handled from then on.
   [Ideas][discussions-ideas] before you write it. Versions follow [Semantic Versioning][semver], so a breaking
   change may be held back until the next release that can carry it.
 
-## Contribution Etiquette
+## Contribution etiquette
 
 - Every commit has to carry a verified signature. GitHub accepts GPG, SSH, and S/MIME; [About commit
   signature verification][commit-signing] covers generating a key and registering it with your account.

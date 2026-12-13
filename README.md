@@ -53,7 +53,7 @@ Besides converting Markdown to HTML, Gelyn ships with the following features out
 The documentation is published at [stefangreve.github.io/gelyn][docs-site], which Gelyn generates from the
 `docs/` directory of this repository.
 
-## Claude Code Plugin
+## Claude Code plugin
 
 If you use [Claude Code][claude-code], a plugin sets the blog up for you rather than leaving you with an
 empty directory. Register the [marketplace], then install it:
