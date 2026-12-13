@@ -3,7 +3,6 @@
     "https://alirezanet.github.io/Husky.Net/schema.json": true,
     "https://stefangreve.github.io/gelyn/schema.json": true
   },
-  "dotnet.testWindow.enableNextTest": false,
   "files.associations": {
     "*.props": "xml",
     "*.targets": "xml",
@@ -16,7 +15,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "*.csproj": "packages.lock.json",
-    "*.slnx": "Directory.Build.props, Directory.Build.targets, Directory.Packages.props, dotnet-tools.json, global.json, nuget.config"
+    "*.slnx": "Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json, nuget.config"
   },
   "dotnet.formatting.organizeImportsOnFormat": true,
   "[csharp]": {
