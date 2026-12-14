@@ -384,6 +384,68 @@ public class HeadComponentTests
 
     #endregion // Feed Tests
 
+    #region Markdown Version Tests
+
+    /// <summary>
+    ///     Verifies that a page announces its Markdown version at its own path with the extension replaced,
+    ///     keeping the path of the base URL as every root-relative link does.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_IsAnnouncedBesideThePage()
+    {
+        // Arrange
+        var options = new SiteOptions { BaseUrl = new Uri("https://example.com/gelyn"), EnableLlmsTxt = true };
+
+        // Act
+        string head = Render(options, outputPath: Path.Combine("blog", "hello.html"), href: "/gelyn/blog/hello.html");
+
+        // Assert
+        await Assert.That(head).Contains("""<link rel="alternate" type="text/markdown" href="/gelyn/blog/hello.md">""");
+    }
+
+    /// <summary>
+    ///     Verifies that the announcement keeps the percent-encoding of the href, so that a name holding a space
+    ///     or a reserved character still addresses its version.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_KeepsThePercentEncoding()
+    {
+        // Act
+        string head = Render(new SiteOptions { EnableLlmsTxt = true }, href: "/c%23%20tips/a%20b.html");
+
+        // Assert
+        await Assert.That(head).Contains("""href="/c%23%20tips/a%20b.md">""");
+    }
+
+    /// <summary>
+    ///     Verifies that no version is announced while the setting is off, the build writing none.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_IsNotAnnouncedWhileTheSettingIsOff()
+    {
+        // Act
+        string head = Render(new SiteOptions { BaseUrl = new Uri("https://example.com") });
+
+        // Assert
+        await Assert.That(head).DoesNotContain("text/markdown");
+    }
+
+    /// <summary>
+    ///     Verifies that the not-found page announces no version, because it has no address of its own and the
+    ///     build writes none for it.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_IsNotAnnouncedOnTheNotFoundPage()
+    {
+        // Act
+        string head = Render(new SiteOptions { EnableLlmsTxt = true }, isNotFound: true, outputPath: "404.html");
+
+        // Assert
+        await Assert.That(head).DoesNotContain("text/markdown");
+    }
+
+    #endregion // Markdown Version Tests
+
     #region Title Tests
 
     /// <summary>
@@ -452,13 +514,14 @@ public class HeadComponentTests
         bool hasFeedEntry = false,
         bool isNotFound = false,
         string outputPath = "index.html",
-        string pageTitle = "Home")
+        string pageTitle = "Home",
+        string? href = null)
     {
         var page = new ContentPage
         {
             SourcePath = "index.md",
             OutputPath = outputPath,
-            Href = $"/{outputPath.Replace('\\', '/')}",
+            Href = href ?? $"/{outputPath.Replace('\\', '/')}",
             Title = pageTitle,
             Description = pageDescription,
             Date = Parse(date),

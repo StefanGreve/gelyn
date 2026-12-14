@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Mime;
 
 using Gelyn.Core;
 using Gelyn.Core.Context;
@@ -77,6 +78,13 @@ internal static class HeadComponent
         }
 
         buffer.Append(context.FeedLink.Span);
+
+        // The not-found page has no address, so no Markdown version is written for it.
+        if (options.EnableLlmsTxt && !page.IsNotFoundPage)
+        {
+            string version = string.Concat(page.Href.AsSpan(0, page.Href.Length - FileExtensions.Html.Length), FileExtensions.Markdown);
+            buffer.Append($"""<link rel="alternate" type="{MediaTypeNames.Text.Markdown}" href="{WebUtility.HtmlEncode(version)}">""");
+        }
 
         string documentTitle = page.OutputPath.Equals(LandingPage, StringComparison.Ordinal) ? options.Title : $"{page.Title} - {options.Title}";
         buffer.Append($"<title>{WebUtility.HtmlEncode(documentTitle)}</title>");

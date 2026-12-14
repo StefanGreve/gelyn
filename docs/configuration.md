@@ -266,6 +266,13 @@ computed when the page is built. Every line ends on a line feed. A link such as 
 Markdown version of that page, so an agent can follow your links from one version to the next. The not-found page
 has no address of its own, so it gets no version.
 
+Every other page announces its version in its head, so an agent that lands on the HTML finds the Markdown without
+guessing:
+
+```html
+<link rel="alternate" type="text/markdown" href="/blog/hello.md">
+```
+
 > [!WARNING]
 > GitHub Pages builds a site published from a branch with Jekyll, which renders every Markdown file without front
 > matter into an HTML page at the address of the page Gelyn wrote. Add an empty `.nojekyll` file to the root of
