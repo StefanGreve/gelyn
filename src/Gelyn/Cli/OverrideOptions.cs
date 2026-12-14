@@ -117,7 +117,7 @@ internal static class OverrideOptions
         },
         new Option<bool>($"--{LlmsTxt}")
         {
-            Description = "Enable or disable llms.txt, the index of the site for agents.",
+            Description = "Enable or disable llms.txt and a Markdown version of every page, for agents.",
             HelpName = "true|false",
             Arity = ArgumentArity.ExactlyOne,
         },
