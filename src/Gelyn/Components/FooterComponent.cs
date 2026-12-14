@@ -50,7 +50,7 @@ internal static class FooterComponent
 
     private static void AppendLinks(this PageBuffer footer, SiteOptions options, DocumentCatalog documents)
     {
-        var links = new List<(string Label, string Href)>(options.FooterLinks.Count + 2);
+        var links = new List<(string Label, string Href)>(options.FooterLinks.Count + 3);
 
         foreach (FooterLink link in options.FooterLinks)
         {
@@ -71,6 +71,9 @@ internal static class FooterComponent
             if (options.EnableSitemap)
                 links.Add(("Sitemap", $"{prefix}/{Sitemap.FileName}"));
         }
+
+        if (options.EnableLlmsTxt)
+            links.Add((LlmsTxt.FileName, $"{UrlUtils.ResolveBasePath(options.BaseUrl)}/{LlmsTxt.FileName}"));
 
         if (links.Count == 0) return;
 

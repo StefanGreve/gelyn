@@ -762,6 +762,19 @@ internal sealed class ContentFixture
     }
 
     /// <summary>
+    ///     Switches llms.txt on in the fixture's options, as a configuration file would.
+    /// </summary>
+    /// <returns>
+    ///     The same fixture, so that calls can be chained.
+    /// </returns>
+    public ContentFixture WithLlmsTxt()
+    {
+        this.Options.EnableLlmsTxt = true;
+
+        return this;
+    }
+
+    /// <summary>
     ///     Applies footer links to the fixture's options, as a configuration file would.
     /// </summary>
     /// <param name="links">

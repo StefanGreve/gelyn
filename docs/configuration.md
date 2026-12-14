@@ -1,7 +1,7 @@
 ---
 title: Configuration
 date: 2026-10-15
-revised: 2026-11-15
+revised: 2026-12-14
 description: Every setting gelyn.json accepts, its default, and the order the sources are read in.
 enableSyntaxHighlighting: true
 ---
@@ -48,6 +48,7 @@ otherwise ignore in silence.
 | `BaseUrl`          | unset     | Sets the absolute URL your site is served from. See [Base URL](#base-url).                              |
 | `EnableFeed`       | `false`   | Publishes a feed of the pages that ask to be in one. See [Feed](#feed).                                 |
 | `EnableSitemap`    | `false`   | Publishes a sitemap of every page the build renders. See [Sitemap](#sitemap).                           |
+| `EnableLlmsTxt`    | `false`   | Publishes llms.txt, an index of every page for agents. See [llms.txt](#llmstxt).                        |
 | `FooterLinks`      | `[]`      | Lists links in the footer of every page. See [Footer links](#footer-links).                             |
 | `Theme`            | unset     | Styles every page with a theme that ships with Gelyn. See [Themes](#themes).                            |
 | `KaTeXVersion`     | `0.19.0`  | Pins the KaTeX release a page loads when its front matter enables math rendering.                       |
@@ -217,6 +218,47 @@ at the sitemap yourself with the line the protocol specifies:
 Sitemap: https://example.com/sitemap.xml
 ```
 
+## llms.txt
+
+`EnableLlmsTxt` publishes an [llms.txt](https://llmstxt.org/) document at `llms.txt` in the root of your output
+directory. It is the index an agent reads to find its way around your site:
+
+```markdown
+# Gelyn
+
+> A static site generator that turns a folder of Markdown into a website.
+
+Base URL: https://example.com/
+
+## Pages
+
+- [Getting started](index.html)
+- [Configuration](configuration.html): Every setting gelyn.json accepts, and its default.
+
+## Blog
+
+- [Blog](blog/index.html)
+- [Hello](blog/hello.html): A first post.
+```
+
+The heading is your `Title`, and the quote is your `Description`, which Gelyn leaves out while it is unset.
+
+Every page is listed in the order the build finds it, except the not-found page, which has no address of its own.
+As in the [sitemap](#sitemap), a page without a `date` is listed too, and `ExcludePatterns` keeps a file out of the
+build entirely. The pages at the root of your content directory form the `Pages` section. Each top-level directory
+forms a section of its own, headed by the title of its `index.md`, or by its name when it has none. A deeper
+directory stays in the section of its top-level directory.
+
+Each entry carries the page's `description` as its note. Gelyn leaves the note out while the page declares none,
+or when it repeats the site's `Description`, which the quote carries already.
+
+Every link is relative to `llms.txt`, so the document needs no `BaseUrl`. While `BaseUrl` is set, the
+`Base URL:` line names the address the links resolve against, which keeps them usable in a copy read away from
+your site.
+
+A file named `llms.txt` at the root of your content directory, in any letter case, stops the build while the
+setting is on, because both would publish the same path. Turn the setting off to publish an `llms.txt` of your own.
+
 ## Footer links
 
 `FooterLinks` lists links in the footer of every page, in the order you declare them. Each entry names a `Label`,
@@ -230,9 +272,9 @@ which is the text the link reads as, and a `Url`, which is the address it points
 ]
 ```
 
-Gelyn appends a `Feed` entry and then a `Sitemap` entry after yours, each only when the build publishes that
-document, so neither link leads to a missing file. [Feed](#feed) and [Sitemap](#sitemap) state when that is. With
-both published, the footer reads:
+Gelyn appends a `Feed` entry, a `Sitemap` entry and an `llms.txt` entry after yours, in that order. Each appears
+only when the build publishes that document, so no link leads to a missing file. [Feed](#feed),
+[Sitemap](#sitemap) and [llms.txt](#llmstxt) state when that is. With every document published, the footer reads:
 
 ```html
 <footer>
@@ -242,6 +284,7 @@ both published, the footer reads:
 <li><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
 <li><a href="/feed.xml">Feed</a></li>
 <li><a href="/sitemap.xml">Sitemap</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
 </ul>
 <span>Built with Gelyn v0.1.0 - last revised <time datetime="2026-10-25">Oct 25, 2026</time></span>
 </footer>
@@ -410,21 +453,23 @@ A path you pass to `--config` must exist, unlike `gelyn.json`, which stays optio
 usable on their own. A relative path resolves against the content root and may lead out of it, as
 `../shared.json` does. These settings have a flag:
 
-| Setting            | Flag                      |
-| ------------------ | ------------------------- |
-| `Title`            | `--title <name>`          |
-| `BaseUrl`          | `--base-url <url>`        |
-| `EnableFeed`       | `--feed <true\|false>`    |
-| `EnableSitemap`    | `--sitemap <true\|false>` |
-| `Theme`            | `--theme <name>`          |
-| `ContentDirectory` | `--content <directory>`   |
-| `OutputDirectory`  | `--output <directory>`    |
-| `ExcludePatterns`  | `--exclude <patterns>`    |
-| `Port`             | `--port <number>`         |
+| Setting            | Flag                       |
+| ------------------ | -------------------------- |
+| `Title`            | `--title <name>`           |
+| `BaseUrl`          | `--base-url <url>`         |
+| `EnableFeed`       | `--feed <true\|false>`     |
+| `EnableSitemap`    | `--sitemap <true\|false>`  |
+| `EnableLlmsTxt`    | `--llms-txt <true\|false>` |
+| `Theme`            | `--theme <name>`           |
+| `ContentDirectory` | `--content <directory>`    |
+| `OutputDirectory`  | `--output <directory>`     |
+| `ExcludePatterns`  | `--exclude <patterns>`     |
+| `Port`             | `--port <number>`          |
 
 `--port` exists on `gelyn serve` alone, since no other command serves the site. `gelyn clean` takes `--content`
-and `--output` alone, since it builds nothing. See [clean](cli.md#clean). `--feed` and `--sitemap` take
-`true` or `false` and have no bare form, so `--sitemap false` turns off a sitemap that `gelyn.json` enables.
+and `--output` alone, since it builds nothing. See [clean](cli.md#clean). `--feed`, `--sitemap` and
+`--llms-txt` take `true` or `false` and have no bare form, so `--sitemap false` turns off a sitemap that
+`gelyn.json` enables.
 
 `Language`, `Author`, `Description`, `FooterLinks`, `KaTeXVersion`, `MermaidVersion`, `ShikiVersion`, and
 `Giscus` have none, so set them in the file or in the environment.

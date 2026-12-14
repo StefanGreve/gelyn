@@ -46,7 +46,7 @@ Besides converting Markdown to HTML, Gelyn ships with the following features out
   and `[TOC]` / `[TOD]` markers for a table of contents or a table of documents
 - [LaTeX math][docs-math] through KaTeX, [Mermaid diagrams][docs-diagrams], and
   [syntax highlighting][docs-highlighting] through Shiki, each enabled per page with one front matter key
-- [RSS feed][docs-feed] and [sitemap][docs-sitemap] generation
+- [Atom (RSS) feed][docs-feed], [sitemap][docs-sitemap] and [llms.txt][docs-llms] generation
 - [Bundled themes][docs-themes] and optional [giscus comments][docs-comments]
 - [`gelyn serve`][docs-serve], a local preview server that rebuilds on every change
 
@@ -83,6 +83,7 @@ Ask Claude to set up a blog, or invoke the skill directly:
 [docs-highlighting]: https://stefangreve.github.io/gelyn/markdown.html#syntax-highlighting
 [docs-feed]: https://stefangreve.github.io/gelyn/configuration.html#feed
 [docs-sitemap]: https://stefangreve.github.io/gelyn/configuration.html#sitemap
+[docs-llms]: https://stefangreve.github.io/gelyn/configuration.html#llmstxt
 [docs-themes]: https://stefangreve.github.io/gelyn/configuration.html#themes
 [docs-comments]: https://stefangreve.github.io/gelyn/shell.html#comments
 [docs-serve]: https://stefangreve.github.io/gelyn/cli.html#serve

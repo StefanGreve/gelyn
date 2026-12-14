@@ -180,6 +180,7 @@ internal sealed class SiteBuilder
         {
             AtomFeed.FileName => "the generated feed",
             Sitemap.FileName => "the generated sitemap",
+            LlmsTxt.FileName => "the generated llms.txt",
             _ => "a file of the theme",
         };
 
@@ -304,14 +305,15 @@ internal sealed class SiteBuilder
     }
 
     /// <summary>
-    ///     Composes the documents that no source file of their own stands behind: the feed, the sitemap and the
-    ///     files of the theme.
+    ///     Composes the documents that no source file of their own stands behind: the feed, the sitemap,
+    ///     llms.txt and the files of the theme.
     /// </summary>
     /// <param name="items">
     ///     Every file the scan located, among which a file replacing one of the theme's is found.
     /// </param>
     /// <param name="pages">
-    ///     Every page the site is built from, which is what the feed and the sitemap are assembled from.
+    ///     Every page the site is built from, which is what the feed, the sitemap and llms.txt are assembled
+    ///     from.
     /// </param>
     /// <param name="options">
     ///     The site configuration, which switches each document on, supplies the origin the feed and the
@@ -332,6 +334,9 @@ internal sealed class SiteBuilder
 
         if (this.ComposeSitemap(pages, options) is byte[] sitemap)
             composed.Add(new GeneratedDocument { Path = Sitemap.FileName, Contents = sitemap });
+
+        if (options.EnableLlmsTxt)
+            composed.Add(new GeneratedDocument { Path = LlmsTxt.FileName, Contents = LlmsTxt.Render(options, pages) });
 
         composed.AddRange(this.CollectThemeFiles(items, options));
 

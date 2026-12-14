@@ -211,7 +211,7 @@ public class FooterComponentTests
     }
 
     /// <summary>
-    ///     Verifies that both generated entries address their document below the path the base URL names,
+    ///     Verifies that every generated entry addresses its document below the path the base URL names,
     ///     with or without a trailing slash on that URL.
     /// </summary>
     [Test]
@@ -225,6 +225,7 @@ public class FooterComponentTests
             BaseUrl = new Uri(baseUrl, UriKind.Absolute),
             EnableFeed = true,
             EnableSitemap = true,
+            EnableLlmsTxt = true,
         };
 
         // Act
@@ -235,7 +236,79 @@ public class FooterComponentTests
         {
             await Assert.That(footer).Contains("""<a href="/gelyn/docs/feed.xml">Feed</a>""");
             await Assert.That(footer).Contains("""<a href="/gelyn/docs/sitemap.xml">Sitemap</a>""");
+            await Assert.That(footer).Contains("""<a href="/gelyn/docs/llms.txt">llms.txt</a>""");
         }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt is appended after the sitemap when the build publishes both.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_LlmsTxt_FollowsTheSitemap()
+    {
+        // Arrange
+        var options = new SiteOptions
+        {
+            BaseUrl = new Uri("https://example.com", UriKind.Absolute),
+            EnableSitemap = true,
+            EnableLlmsTxt = true,
+        };
+
+        // Act
+        string footer = Render(options);
+
+        // Assert
+        int sitemap = footer.IndexOf("""<a href="/sitemap.xml">Sitemap</a>""", StringComparison.Ordinal);
+        int llmsTxt = footer.IndexOf("""<a href="/llms.txt">llms.txt</a>""", StringComparison.Ordinal);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(sitemap).IsGreaterThanOrEqualTo(0);
+            await Assert.That(llmsTxt).IsGreaterThan(sitemap);
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt is linked without a base URL, because its links are relative and the build
+    ///     writes it either way.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_LlmsTxt_IsLinkedWithoutABaseUrl()
+    {
+        // Arrange
+        var options = new SiteOptions { EnableSitemap = true, EnableLlmsTxt = true };
+
+        // Act
+        string footer = Render(options);
+
+        // Assert
+        await Assert.That(footer)
+            .Contains("""<a href="/llms.txt">llms.txt</a>""")
+            .And.DoesNotContain("sitemap.xml");
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt is left out while its switch is off, even with a base URL and the other
+    ///     documents linked.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_LlmsTxt_IsLeftOutWhileItsSwitchIsOff()
+    {
+        // Arrange
+        var options = new SiteOptions
+        {
+            BaseUrl = new Uri("https://example.com", UriKind.Absolute),
+            EnableFeed = true,
+            EnableSitemap = true,
+        };
+
+        // Act
+        string footer = Render(options, hasFeedEntry: true);
+
+        // Assert
+        await Assert.That(footer)
+            .Contains("""<a href="/sitemap.xml">Sitemap</a>""")
+            .And.DoesNotContain("llms.txt");
     }
 
     #endregion // Generated Entry Tests

@@ -48,6 +48,8 @@ public class SiteSettingsTests
             "true",
             "--sitemap",
             "true",
+            "--llms-txt",
+            "true",
             "--content",
             "pages",
             "--output",
@@ -63,6 +65,7 @@ public class SiteSettingsTests
             await Assert.That(options.Theme).IsEqualTo("modern");
             await Assert.That(options.EnableFeed).IsTrue();
             await Assert.That(options.EnableSitemap).IsTrue();
+            await Assert.That(options.EnableLlmsTxt).IsTrue();
             await Assert.That(options.ContentDirectory).IsEqualTo("pages");
             await Assert.That(options.OutputDirectory).IsEqualTo("public");
             await Assert.That(options.Port).IsEqualTo(8_080);
@@ -76,6 +79,7 @@ public class SiteSettingsTests
     [Test]
     [Arguments(OverrideOptions.Feed, nameof(SiteOptions.EnableFeed))]
     [Arguments(OverrideOptions.Sitemap, nameof(SiteOptions.EnableSitemap))]
+    [Arguments(OverrideOptions.LlmsTxt, nameof(SiteOptions.EnableLlmsTxt))]
     public async Task Load_Test_FalseSwitch_DisablesAConfiguredDocument(string option, string setting)
     {
         // Act
@@ -86,6 +90,7 @@ public class SiteSettingsTests
         {
             await Assert.That(options.EnableFeed).IsFalse();
             await Assert.That(options.EnableSitemap).IsFalse();
+            await Assert.That(options.EnableLlmsTxt).IsFalse();
         }
     }
 

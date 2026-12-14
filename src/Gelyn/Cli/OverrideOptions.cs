@@ -43,6 +43,11 @@ internal static class OverrideOptions
     internal const string Sitemap = "sitemap";
 
     /// <summary>
+    ///     Overrides whether the build writes llms.txt.
+    /// </summary>
+    internal const string LlmsTxt = "llms-txt";
+
+    /// <summary>
     ///     Overrides the content directory.
     /// </summary>
     internal const string Content = "content";
@@ -110,6 +115,12 @@ internal static class OverrideOptions
             HelpName = "true|false",
             Arity = ArgumentArity.ExactlyOne,
         },
+        new Option<bool>($"--{LlmsTxt}")
+        {
+            Description = "Enable or disable llms.txt, the index of the site for agents.",
+            HelpName = "true|false",
+            Arity = ArgumentArity.ExactlyOne,
+        },
         CreateContentOption(),
         CreateOutputOption("The directory the generated site is written to. A build deletes every file in it that it did not write, except dot-prefixed entries and links."),
         new Option<string>($"--{Exclude}")
@@ -158,6 +169,7 @@ internal static class OverrideOptions
         if (ReadText(parseResult, Theme) is string theme) options.Theme = theme;
         if (IsGiven(parseResult, Feed)) options.EnableFeed = parseResult.GetValue<bool>($"--{Feed}");
         if (IsGiven(parseResult, Sitemap)) options.EnableSitemap = parseResult.GetValue<bool>($"--{Sitemap}");
+        if (IsGiven(parseResult, LlmsTxt)) options.EnableLlmsTxt = parseResult.GetValue<bool>($"--{LlmsTxt}");
         if (ReadText(parseResult, Content) is string content) options.ContentDirectory = content;
         if (ReadText(parseResult, Output) is string output) options.OutputDirectory = output;
         if (IsGiven(parseResult, Port)) options.Port = parseResult.GetValue<int>($"--{Port}");

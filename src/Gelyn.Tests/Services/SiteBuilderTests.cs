@@ -1644,6 +1644,224 @@ public partial class SiteBuilderTests
 
     #endregion // Sitemap Tests
 
+    #region llms.txt Tests
+
+    /// <summary>
+    ///     Verifies that llms.txt is written beside the pages, lists every page but the not-found page in scan
+    ///     order, links each relative to itself, and is reported apart from the pages.
+    /// </summary>
+    /// <remarks>
+    ///     The base URL carries a path, which every href holds and no link in the document may repeat.
+    /// </remarks>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_ListsEveryPageInScanOrder()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished()
+            .Write("404.md", "Not found")
+            .WithBaseUrl("https://example.com/gelyn/docs")
+            .WithLlmsTxt();
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        string expected = string.Join(',', report.Pages
+            .Where(static page => page != "404.html")
+            .Select(static page => page.Replace(Path.DirectorySeparatorChar, '/')));
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Generated).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(report.Pages).Contains("404.html");
+            await Assert.That(LlmsTxtLinks(fixture)).IsEqualTo(expected);
+            await Assert.That(ReadLlmsTxt(fixture)).Contains("\nBase URL: https://example.com/gelyn/docs/\n");
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that the root pages form one section and each top-level directory another, headed by the
+    ///     title of its index or by its name without one, and that a nested directory stays in its top-level
+    ///     section.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_GroupsPagesByTopLevelDirectory()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateTabulated().WithLlmsTxt();
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        string text = ReadLlmsTxt(fixture);
+        int blog = text.IndexOf("\n## Blog\n", StringComparison.Ordinal);
+        int retro = text.IndexOf("(blog/2026/retro.html)", StringComparison.Ordinal);
+        int blogs = text.IndexOf("\n## blogs\n", StringComparison.Ordinal);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(LlmsTxtHeadings(fixture)).IsEqualTo("Pages,Blog,blogs");
+            await Assert.That(retro).IsGreaterThan(blog);
+            await Assert.That(blogs).IsGreaterThan(retro);
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt is written without a base URL and without a warning, because its links are
+    ///     relative to the document.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_IsWrittenWithoutABaseUrl()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished().WithLlmsTxt();
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Generated).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(ReadLlmsTxt(fixture)).DoesNotContain("Base URL:");
+            await Assert.That(Warnings(fixture)).IsEmpty();
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt is counted among the files the build produced, so that the total the command
+    ///     prints accounts for it.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_IsCountedAmongTheFilesWritten()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished().WithLlmsTxt();
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+        int written = report.Pages.Count + report.Generated.Count;
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Generated.Count).IsEqualTo(1);
+            await Assert.That(report.FileCount).IsEqualTo(written);
+            await Assert.That(Count(fixture, EventIds.WRITE_COMPLETED, "FileCount")).IsEqualTo(written);
+            await Assert.That(Count(fixture, EventIds.BUILD_COMPLETED, "FileCount")).IsEqualTo(written);
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that nothing is written while the setting is off, which is the default.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_IsNotWrittenWhileTheSettingIsOff()
+    {
+        // Arrange
+        var fixture = ContentFixture.CreatePublished();
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Generated).IsEmpty();
+            await Assert.That(fixture.OutputHolds("llms.txt")).IsFalse();
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt survives the build that follows the one writing it, which no source accounts
+    ///     for and the prune would otherwise delete, and that it keeps its bytes.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_SurvivesTheNextBuild()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished().WithLlmsTxt();
+
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+        string before = ReadLlmsTxt(fixture);
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Removed).IsEmpty();
+            await Assert.That(ReadLlmsTxt(fixture)).IsEqualTo(before);
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that llms.txt left behind by a build that had the setting on is deleted once it is off.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_LlmsTxt_IsRemovedOnceTheSettingIsOff()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished().WithLlmsTxt();
+
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        fixture.Options.EnableLlmsTxt = false;
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Removed).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(fixture.OutputHolds("llms.txt")).IsFalse();
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a root file named like llms.txt, in any case, stops the build while the setting is on,
+    ///     since both would publish one path.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_RootFileNamedLikeLlmsTxt_StopsTheBuild()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished()
+            .WithLlmsTxt()
+            .WriteFile("LLMS.txt", "# Hand-written");
+
+        // Act and Assert
+        await Assert.That(async () => { await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None); })
+            .ThrowsExactly<BuildException>()
+            .WithMessageContaining("and the generated llms.txt both publish 'llms.txt'");
+    }
+
+    /// <summary>
+    ///     Verifies that a root file named like llms.txt is copied while the setting is off, which is how a site
+    ///     publishes one of its own.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_RootFileNamedLikeLlmsTxt_IsCopiedWhileTheSettingIsOff()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished().WriteFile("llms.txt", "# Hand-written");
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Copies).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(ReadLlmsTxt(fixture)).IsEqualTo("# Hand-written");
+        }
+    }
+
+    #endregion // llms.txt Tests
+
     #region Theme Tests
 
     /// <summary>
@@ -2984,6 +3202,20 @@ public partial class SiteBuilderTests
 
     private static string ReadSitemap(ContentFixture fixture) =>
         fixture.ReadOutput(fixture.FileSystem.Path.Combine(fixture.OutputRoot, "sitemap.xml"));
+
+    private static string ReadLlmsTxt(ContentFixture fixture) =>
+        fixture.ReadOutput(fixture.FileSystem.Path.Combine(fixture.OutputRoot, "llms.txt"));
+
+    // The target of every entry, joined, because IsEquivalentTo disregards the order under test.
+    private static string LlmsTxtLinks(ContentFixture fixture) =>
+        string.Join(',', ReadLlmsTxt(fixture).Split('\n')
+            .Where(static line => line.StartsWith("- [", StringComparison.Ordinal))
+            .Select(static line => line[(line.IndexOf("](", StringComparison.Ordinal) + 2)..line.IndexOf(')', StringComparison.Ordinal)]));
+
+    private static string LlmsTxtHeadings(ContentFixture fixture) =>
+        string.Join(',', ReadLlmsTxt(fixture).Split('\n')
+            .Where(static line => line.StartsWith("## ", StringComparison.Ordinal))
+            .Select(static line => line[3..]));
 
     private static IEnumerable<XElement> SitemapUrls(ContentFixture fixture) =>
         XElement.Parse(ReadSitemap(fixture)).Elements(Sitemaps + "url");

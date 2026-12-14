@@ -1,7 +1,7 @@
 ---
 title: Content
 date: 2026-10-19
-revised: 2026-12-13
+revised: 2026-12-14
 description: The content tree, front matter, dates, titles, navigation, tables of documents, and rebuilds.
 enableSyntaxHighlighting: true
 ---
@@ -48,8 +48,9 @@ ignores it. Two entries that claim one path, such as `about.md` beside `about.ht
 error: '/site/content/about.html' and '/site/content/about.md' both publish 'about.html'.
 ```
 
-The same holds for a root file named like a document Gelyn generates: `feed.xml` while `EnableFeed` is on, or
-`sitemap.xml` while `EnableSitemap` is on. Turn the setting off to publish a file of your own under that name.
+The same holds for a root file named like a document Gelyn generates: `feed.xml` while `EnableFeed` is on,
+`sitemap.xml` while `EnableSitemap` is on, or `llms.txt` while `EnableLlmsTxt` is on. Turn the setting off to
+publish a file of your own under that name.
 
 > [!IMPORTANT]
 > `content/index.md` is required, its name in any letter case, so `Index.md` counts too. Without it, Gelyn stops

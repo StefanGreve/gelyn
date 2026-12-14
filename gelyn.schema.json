@@ -82,8 +82,16 @@
         true
       ]
     },
+    "EnableLlmsTxt": {
+      "description": "Indicates whether the build writes llms.txt, an index of the site's pages for agents. Its links are relative, so it does not require BaseUrl.",
+      "type": "boolean",
+      "default": false,
+      "examples": [
+        true
+      ]
+    },
     "FooterLinks": {
-      "description": "The links listed in the footer of every page, in the order declared here. The feed and the sitemap follow them whenever the build publishes those documents.",
+      "description": "The links listed in the footer of every page, in the order declared here. The feed, the sitemap and llms.txt follow them whenever the build publishes those documents.",
       "type": "array",
       "items": {
         "type": "object",

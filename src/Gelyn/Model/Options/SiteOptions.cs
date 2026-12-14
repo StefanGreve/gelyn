@@ -89,8 +89,17 @@ internal sealed class SiteOptions
     public bool EnableSitemap { get; set; }
 
     /// <summary>
-    ///     The links listed in the footer of every page, in the order declared here. The feed and the sitemap
-    ///     follow them whenever the build publishes those documents.
+    ///     Indicates whether the build writes llms.txt, an index of the site's pages for agents. Its links are
+    ///     relative, so it does not require <see cref="BaseUrl"/>.
+    /// </summary>
+    /// <example>
+    ///     true
+    /// </example>
+    public bool EnableLlmsTxt { get; set; }
+
+    /// <summary>
+    ///     The links listed in the footer of every page, in the order declared here. The feed, the sitemap and
+    ///     llms.txt follow them whenever the build publishes those documents.
     /// </summary>
     /// <example>
     ///     [
