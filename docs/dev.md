@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-12-13
+revised: 2026-12-14
 description: Building from source, make targets, git hooks, benchmarks, theme development, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -197,7 +197,19 @@ without it on either side, and restores the change afterwards. A case gets a ver
 above both neighbors in every round. An exact allocation decides in one round. A time needs 5 rounds, because chance
 alone puts the change below both neighbors in a third of the rounds. Commit a new or changed benchmark and any change
 to the Makefile before a session, since the stash would take them along. The script reads the reports with
-[`jq`][jq] (see [Notes on Deployment](#notes-on-deployment)).
+[`jq`][jq], which Git Bash doesn't include, so install it once on Windows:
+
+```powershell
+winget install -e --id jqlang.jq
+```
+
+On Windows, run the scripts in Git Bash. In PowerShell, `bash` starts WSL instead when WSL is installed, so call
+Git Bash by its path there. Pass the command as one string, because Git Bash expands a pattern given as a separate
+argument against the current directory:
+
+```powershell
+& "$env:ProgramFiles\Git\bin\bash.exe" -c "scripts/compare-benchmarks.sh '*FrontMatter*'"
+```
 
 GitHub Actions never times a benchmark. The `Benchmarks` workflow, started by hand, runs every benchmark once in the
 `dry` job to check that each still runs.
@@ -371,36 +383,10 @@ once 1.0.0 ships.
 ## Notes on deployment
 
 `gelyn-build.yml` publishes `docs/` to GitHub Pages once a `Build` run on `master` succeeds. Besides the rendered
-pages, the site carries files that `gelyn build` doesn't produce: `schema.json`, which is a copy of
-`gelyn.schema.json`, and `llms.txt` with `llms-full.txt` for agents. The workflow writes them after the
-build, because the build reconciles `_docs` and deletes every file it didn't publish itself.
-
-`scripts/generate-llms-txt.sh` writes the two agent files. `llms.txt` is the index the [llms.txt
-proposal][llms-txt] specifies, and `llms-full.txt` carries the pages it lists as one Markdown file, so an agent
-can read the documentation in a single request. Neither file is checked in, because the script derives both
-from the pages and `docs/gelyn.json` on every run.
-
-To check the output locally, build the site first, then run the script against it:
-
-```sh
-make gelyn
-bash scripts/generate-llms-txt.sh -b https://stefangreve.github.io/gelyn -r https://github.com/StefanGreve/gelyn
-```
-
-`--output` writes to another directory, which has to exist already. The script reads `docs/gelyn.json` with
-[`jq`][jq], which Git Bash doesn't include, so install it once on Windows:
-
-```powershell
-winget install -e --id jqlang.jq
-```
-
-On Windows, run the scripts in Git Bash. In PowerShell, `bash` starts WSL instead when WSL is installed, so call
-Git Bash by its path there. Pass the command as one string, because Git Bash expands a pattern given as a separate
-argument against the current directory:
-
-```powershell
-& "$env:ProgramFiles\Git\bin\bash.exe" -c "scripts/compare-benchmarks.sh '*FrontMatter*'"
-```
+pages, the site carries one file that `gelyn build` doesn't produce: `schema.json`, which is a copy of
+`gelyn.schema.json`. The workflow writes it after the build, because the build reconciles `_docs` and deletes
+every file it didn't publish itself. `docs/gelyn.json` turns on [`EnableLlmsTxt`](configuration.md#llmstxt), so
+the build itself writes `llms.txt` and a Markdown version of every page for agents.
 
 <!-- References -->
 
@@ -417,7 +403,6 @@ argument against the current directory:
 [lock-files]: https://learn.microsoft.com/en-us/dotnet/core/install/upgrade#package-lock-files
 [dotnet-download]: https://dotnet.microsoft.com/download/dotnet
 [winget-uninstall]: https://learn.microsoft.com/en-us/windows/package-manager/winget/uninstall
-[llms-txt]: https://llmstxt.org
 [jq]: https://jqlang.org
 [banned-api]: https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
 [benchmarkdotnet]: https://benchmarkdotnet.org

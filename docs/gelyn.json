@@ -6,14 +6,11 @@
   "Description": "A static site generator that turns a folder of Markdown into a website.",
   "BaseUrl": "https://stefangreve.github.io/gelyn/",
   "EnableSitemap": true,
+  "EnableLlmsTxt": true,
   "FooterLinks": [
     {
       "Label": "GitHub",
       "Url": "https://github.com/StefanGreve/gelyn"
-    },
-    {
-      "Label": "llms.txt",
-      "Url": "https://stefangreve.github.io/gelyn/llms.txt"
     },
     {
       "Label": "CC BY-SA 4.0",
