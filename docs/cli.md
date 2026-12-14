@@ -1,8 +1,8 @@
 ---
 title: CLI
 date: 2026-10-18
-revised: 2026-11-28
-description: Shell tab completion, the serve command, the request log, diagnostics, and the exit codes a run reports.
+revised: 2026-12-14
+description: The build, serve and clean commands, shell tab completion, diagnostics, and the exit codes a run reports.
 enableSyntaxHighlighting: true
 ---
 
@@ -10,26 +10,53 @@ enableSyntaxHighlighting: true
 
 [TOC]
 
+This page covers how to run Gelyn, from its commands to the exit code a run reports.
+
+## Commands
+
 `gelyn build` generates your site, `gelyn serve` previews it while you edit, and `gelyn clean` removes the
-output directory. This page covers how to run them, from tab completion to the exit code a run reports. The
-flags that set a configuration value are listed under
+output directory. The flags that set a configuration value are listed under
 [Where settings come from](configuration.md#where-settings-come-from).
 
-## Tab completion
+### build
 
-Gelyn is built on `System.CommandLine`, so shell completions work through `dotnet-suggest`. Follow
-[How to enable tab completion][tab-completion] to set up your shell once. A global install needs nothing
-more: `dotnet-suggest` finds every tool in `~/.dotnet/tools` by itself, so completion works in a new shell as
-soon as `dotnet tool install --global Gelyn` finishes.
+`gelyn build` writes your site to the output directory and reconciles that directory with your sources, as
+[Rebuilds](content.md#rebuilds) describes. It reports one line per file on standard output, followed by the
+total. A rebuild of the example site after a stray `stale.txt` appeared in its output reports this, with the
+pages below `blog/` left out:
 
-An executable anywhere else, such as one installed with `--tool-path` or published from source, has to be
-registered once by its path:
-
-```sh
-dotnet-suggest register --command-path /path/to/gelyn
+```text
+created index.html
+created about.html
+created feed.xml
+created sitemap.xml
+created llms.txt
+created index.md
+created about.md
+created classic.css
+created classic.js
+copied robots.txt
+removed stale.txt
+Processed 41 file(s) in 162.15 ms.
 ```
 
-## serve
+`created` marks a file the build wrote: first the pages, then the documents Gelyn generates, such as the feed,
+the sitemap, `llms.txt`, the Markdown versions and the files of the theme. `copied` marks a file copied unchanged
+from your content directory, and `removed` an output the build no longer publishes. A build writes every file
+again, so a file that already existed is reported as `created` too. The total counts every line above it.
+
+| Option    | Default | Description                                                                            |
+| --------- | ------- | -------------------------------------------------------------------------------------- |
+| `--clean` | off     | Removes the output directory before building, dot-prefixed entries and links included. |
+
+A plain build keeps entries whose name starts with a dot and symbolic links, and `--clean` is how you clear those
+in one step. It removes the output directory as [clean](#clean) does, then builds:
+
+```sh
+gelyn build --clean
+```
+
+### serve
 
 `gelyn serve` builds the site, serves it over HTTP on loopback, and builds it again whenever a source file or
 `gelyn.json` changes. It runs until you interrupt it:
@@ -55,7 +82,7 @@ A [`BaseUrl`](configuration.md#base-url) with a path moves the site under that p
 `https://example.com/blog`, the site starts at `http://127.0.0.1:9624/blog/`. The root redirects there, and
 every other path outside it gets the not-found page.
 
-### Rebuild loop
+#### Rebuild loop
 
 After the first build, `gelyn serve` reports each rebuild on one line:
 
@@ -65,8 +92,8 @@ Serving HTTP on 127.0.0.1 port 9624 (http://127.0.0.1:9624/) ...
 rebuilt 8 file(s) in 4.19 ms after content/about.md changed.
 ```
 
-A rebuild reports that one line however many files it wrote, where `gelyn build` reports one line per file.
-Several entries changing inside the same window are reported by number rather than by name, as
+A rebuild reports that one line however many files it wrote, where [`gelyn build`](#build) reports one line per
+file. When several entries change inside the same window, the line counts them instead of naming them, as
 `rebuilt 8 file(s) in 5.10 ms after 3 entries changed.`
 
 A rebuild does not reload your browser. `--refresh` asks the browser to reload itself on a timer instead, so
@@ -77,17 +104,17 @@ gelyn serve --refresh 2
 ```
 
 The interval is sent as a `Refresh` header on HTML responses alone, so a stylesheet, a script or an image is
-left to the page that links it rather than fetched on a schedule of its own. The response body is untouched,
-which keeps the page you preview byte-identical to the one in `_site`, and without the option nothing carries
-the header at all. A page served from `404.html` carries it as well, which is what you want while writing the
-page that is missing: create the file, and the next pass lands on it. Each pass is a request like any other,
-so the request log grows a line per interval.
+never fetched on a timer of its own. The response body is untouched, which keeps the page you preview
+byte-identical to the one in `_site`, and without the option nothing carries the header at all. A page served
+from `404.html` carries it as well, which is what you want while writing the page that is missing: create the
+file, and the next pass lands on it. Each pass is a request like any other, so the request log grows a line per
+interval.
 
 A change starts a 150 ms window, and everything reported inside it is rebuilt once. The window opens with that
-first change rather than restarting with each one after it, which has two consequences. A burst is one rebuild,
-so saving ten times in a second collapses into a single pass, as does an editor saving through a temporary file
-and a rename. A steady stream of saves, on the other hand, is rebuilt about once per window rather than once
-you stop typing, because the rebuild is never postponed for as long as the editing lasts.
+first change, and a later change does not restart it. That has two consequences. A burst is one rebuild, so
+saving ten times in a second collapses into a single pass, as does an editor saving through a temporary file and
+a rename. A steady stream of saves, on the other hand, is rebuilt about once per window, not once you stop
+typing, because the rebuild is never postponed for as long as the editing lasts.
 
 A rebuild that fails writes one `error:` line per problem and keeps serving what it last built, so the server
 stays up and your browser keeps showing whatever the previous rebuild produced. The next change is rebuilt either
@@ -103,14 +130,14 @@ rebuilt 8 file(s) in 4.07 ms after content/about.md changed.
 
 A change to `gelyn.json` is reloaded before the rebuild that follows it, so a new `Title` reaches the next page
 Gelyn writes. The directory settings and the path of `BaseUrl` are the exception, because the watcher and the
-server stay bound to the directories and the path the command started against: change `ContentDirectory`,
-`OutputDirectory` or the path of `BaseUrl` and Gelyn says so rather than rebuilding against them.
+server stay bound to the directories and the path the command started against. Change `ContentDirectory`,
+`OutputDirectory` or the path of `BaseUrl`, and Gelyn warns instead of rebuilding against them:
 
 ```text
 warning: ContentDirectory changed. Restart gelyn serve to pick that up.
 ```
 
-## Request log
+#### Request log
 
 Each answered request is written to standard output in [Common Log Format][clf], the shape
 `python3 -m http.server` prints, under the line that announces the address:
@@ -122,7 +149,7 @@ Serving HTTP on 127.0.0.1 port 9624 (http://127.0.0.1:9624/) ...
 
 The two `-` fields are the identity and the authenticated user, neither of which a preview server has.
 
-## clean
+### clean
 
 `gelyn clean` removes the output directory and everything in it. A directory that doesn't exist leaves nothing to
 remove, which still exits with code `0`:
@@ -139,23 +166,30 @@ gelyn clean --output public # another directory
 
 These are the only `build` options `clean` takes, because it builds nothing. Pass the same `--content` and
 `--output` you build with: `clean` refuses every output directory a build refuses, such as one that is or holds
-the content directory, so it never removes your sources.
+the content directory, so it never removes your sources. To clean and build in one step, run
+[`gelyn build --clean`](#build).
 
-`gelyn build --clean` removes the output directory the same way and then builds. A plain build keeps entries
-whose name starts with a dot and symbolic links, as described under [Rebuilds](content.md#rebuilds), and `--clean` is
-how you clear those in one step. It is off by default.
+## Tab completion
+
+Gelyn is built on `System.CommandLine`, so shell completions work through `dotnet-suggest`. Follow
+[How to enable tab completion][tab-completion] to set up your shell once. A global install needs nothing
+more: `dotnet-suggest` finds every tool in `~/.dotnet/tools` by itself, so completion works in a new shell as
+soon as `dotnet tool install --global Gelyn` finishes.
+
+An executable anywhere else, such as one installed with `--tool-path` or published from source, has to be
+registered once by its path:
 
 ```sh
-gelyn build --clean
+dotnet-suggest register --command-path /path/to/gelyn
 ```
 
 ## Diagnostics
 
 Gelyn writes results to standard output and diagnostics to standard error, so you can separate the two. At the
 default verbosity, standard error stays empty unless the build warns or fails. Under `serve` the result takes a
-second shape, the request log above being standard output as well, so `gelyn serve 2>/dev/null` keeps the log
-and drops the diagnostics beside it. Raise `--verbosity` to `debug`, and every phase of the build reports how
-long it took:
+second shape, the [request log](#request-log) being standard output as well, so `gelyn serve 2>/dev/null` keeps
+the log and drops the diagnostics beside it. Raise `--verbosity` to `debug`, and every phase of the build reports
+how long it took:
 
 ```sh
 gelyn build --verbosity debug                             # phase timings alongside the result
