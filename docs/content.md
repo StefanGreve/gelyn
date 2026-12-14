@@ -77,19 +77,19 @@ scripts: [assets/about.js]
 ---
 ```
 
-| Key                        | Description                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `title`                    | Titles the document and labels its navigation entry. See [Page titles](#page-titles). |
-| `date`                     | Publishes the page and dates it in a table of documents. See [Dates](#dates).         |
-| `revised`                  | Dates the footer and the `revised` meta tag. See [Dates](#dates).                     |
-| `description`              | Fills the `description` meta tag, in place of the one configured for your site.       |
-| `enableMathRendering`      | Loads KaTeX on this page alone. See [Mathematics](markdown.md#mathematics).                      |
-| `enableDiagramRendering`   | Loads Mermaid on this page alone. See [Diagrams](markdown.md#diagrams).                          |
-| `enableSyntaxHighlighting` | Loads Shiki on this page alone. See [Syntax highlighting](markdown.md#syntax-highlighting).      |
-| `enableComments`           | Renders a comment thread on this page alone. See [Comments](shell.md#comments).               |
-| `enableFeed`               | Publishes this page in the site feed. Configured in `configuration.md`.               |
-| `stylesheets`              | Links more stylesheets on this page alone. See [Stylesheets](shell.md#declared-by-a-page).    |
-| `scripts`                  | Loads more scripts on this page alone. See [Scripts](shell.md#scripts).                       |
+| Key                        | Description                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| `title`                    | Titles the document and labels its navigation entry. See [Page titles](#page-titles).       |
+| `date`                     | Publishes the page and dates it in a table of documents. See [Dates](#dates).               |
+| `revised`                  | Dates the footer and the `revised` meta tag. See [Dates](#dates).                           |
+| `description`              | Fills the `description` meta tag, in place of the one configured for your site.             |
+| `enableMathRendering`      | Loads KaTeX on this page alone. See [Mathematics](markdown.md#mathematics).                 |
+| `enableDiagramRendering`   | Loads Mermaid on this page alone. See [Diagrams](markdown.md#diagrams).                     |
+| `enableSyntaxHighlighting` | Loads Shiki on this page alone. See [Syntax highlighting](markdown.md#syntax-highlighting). |
+| `enableComments`           | Renders a comment thread on this page alone. See [Comments](shell.md#comments).             |
+| `enableFeed`               | Publishes this page in the site feed. See [Feed](configuration.md#feed).                    |
+| `stylesheets`              | Links more stylesheets on this page alone. See [Stylesheets](shell.md#declared-by-a-page).  |
+| `scripts`                  | Loads more scripts on this page alone. See [Scripts](shell.md#scripts).                     |
 
 One rule is worth knowing, because breaking it produces no warning: open the block on the very first line. With
 one blank line above it, Gelyn no longer reads it as front matter. It renders the delimiters and the keys as
@@ -149,7 +149,8 @@ A page carries two dates, and they answer different questions. Write both in ISO
 
 `revised` is optional and falls back to `date`, so a page you have not corrected since publishing it reads as
 last revised on the day it went out. Declare `revised` the day you change a published page, and leave `date`
-where it is: moving `date` forward reorders the page in every listing as though it were new.
+where it is: moving `date` forward reorders the page in every listing as though it were new. A page declaring
+neither carries no `revised` meta tag.
 
 A `date` is also what publishes a page. A page that declares one is listed in the
 [table of documents](#table-of-documents) of the directory holding it, and a page that declares none is a

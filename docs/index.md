@@ -1,7 +1,7 @@
 ---
 title: Getting started
 date: 2026-10-25
-revised: 2026-12-13
+revised: 2026-12-14
 description: A static site generator that turns a folder of Markdown into a website.
 enableSyntaxHighlighting: true
 ---
@@ -98,7 +98,7 @@ gelyn serve --refresh 2 --launch-browser
 navigation. [Markdown](markdown.md) lists every extension it renders, and [Page shell](shell.md) the document
 around each page, with the cascade that links your stylesheets and scripts. [Recipes](recipes.md) solves
 common tasks step by step. [Configuration](configuration.md) lists every setting and the layers it can come
-from, and [CLI](cli.md) covers the options, the request log and the exit codes a run reports.
+from, and [CLI](cli.md) covers the commands, their options and the exit codes a run reports.
 
 The [repository][repository] also carries a complete site under `example/` to read through. Generate it from
 the repository root, which is what `example/gelyn.json` resolves its relative paths against:

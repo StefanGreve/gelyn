@@ -55,20 +55,22 @@ otherwise ignore in silence.
 | `MermaidVersion`   | `12.1.0`  | Pins the Mermaid release a page loads when its front matter enables diagram rendering.                  |
 | `ShikiVersion`     | `4.6.0`   | Pins the Shiki release a page loads when its front matter enables syntax highlighting.                  |
 | `Giscus`           | unset     | Names the GitHub Discussions backend of the comment threads. See [Comments](#comments).                 |
-| `ContentDirectory` | `content` | Points at the directory Gelyn builds from, Markdown and copies alike.                                   |
-| `OutputDirectory`  | `_site`   | Points at the directory Gelyn writes the site to. A build deletes every other file there.               |
+| `ContentDirectory` | `content` | Points at the directory Gelyn builds from, Markdown and copies alike. See [Directories](#directories).  |
+| `OutputDirectory`  | `_site`   | Points at the directory Gelyn writes the site to. See [Directories](#directories).                      |
 | `ExcludePatterns`  | `[]`      | Lists the names Gelyn skips while walking your content tree. See [Exclude patterns](#exclude-patterns). |
 | `Port`             | `9624`    | Sets the loopback port `gelyn serve` listens on, from 1 to 65535. See [Port](#port).                    |
+
+## Directories
+
+Gelyn resolves `ContentDirectory` and `OutputDirectory` against the content root, which is the directory you run
+`gelyn` from unless the `DOTNET_CONTENTROOT` environment variable points somewhere else. A relative
+`DOTNET_CONTENTROOT` resolves against the directory you run `gelyn` from. No command declares a `--contentRoot`
+flag, so passing one fails as an unrecognized argument.
 
 > [!WARNING]
 > A build deletes every file in `OutputDirectory` that it didn't write, so point it at a directory that holds
 > nothing else. Only an entry whose name starts with a dot and a symbolic link are left alone. See
 > [Rebuilds](content.md#rebuilds).
-
-Gelyn resolves both directories against the content root, which is the directory you run `gelyn` from unless
-the `DOTNET_CONTENTROOT` environment variable points somewhere else. A relative `DOTNET_CONTENTROOT` resolves
-against the directory you run `gelyn` from. No command declares a `--contentRoot` flag, so passing one fails as an
-unrecognized argument.
 
 `OutputDirectory` and `ContentDirectory` can't contain each other. An output directory inside your content
 directory becomes content in the next build, and a content directory inside your output directory disappears
@@ -81,24 +83,6 @@ file, even when `ContentDirectory` lies elsewhere. A build deletes every file in
 didn't write, and `gelyn clean` deletes the directory itself, so such a setting would take `gelyn.json`, your
 sources and your repository with it. Gelyn rejects `--content ../notes --output .` with exit code 2 for that
 reason.
-
-A page title is separate from the name of your site. It comes from the page's own front matter, falling back to
-the file name without its extension, or to the folder name for a section index. Gelyn never uses `Title` as a
-page title, but the browser tab joins the two: `About - My Blog` for a page titled `About`, and `My Blog` alone
-for the landing page.
-
-A page can also override `Description` in its front matter:
-
-```markdown
----
-title: About
-date: 2026-09-14
-description: Who I am and what I write about
----
-```
-
-Gelyn writes the page's `revised` date to the `revised` meta tag, falling back to its `date`, and omits the
-tag when the front matter declares neither.
 
 ## Base URL
 
