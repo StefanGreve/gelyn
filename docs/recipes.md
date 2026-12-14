@@ -1,6 +1,7 @@
 ---
 title: Recipes
 date: 2026-12-13
+revised: 2026-12-14
 description: Step-by-step answers to common tasks, such as serving KaTeX and Mermaid from your own site.
 enableSyntaxHighlighting: true
 ---
@@ -159,6 +160,25 @@ color of your text until a rule applies them. Add these rules to a placed styles
 `:root` rule if your stylesheet already sets a scheme. If blocks stay uncolored under `modern`, check that the
 page declares `enableSyntaxHighlighting` and that the info string names a language Shiki bundles, as
 [Syntax highlighting](markdown.md#syntax-highlighting) describes.
+
+## Add icons to footer links
+
+Footer links carry no icons and no classes. Select each link by its address in a placed stylesheet, such as
+`content/styles.css`, and draw the icon with `::before`:
+
+```css
+body > footer a[href^="https://github.com/"]::before {
+    content: url("github.svg");
+}
+
+body > footer a[href$="/feed.xml"]::before {
+    content: url("feed.svg");
+}
+```
+
+`url()` resolves against the stylesheet, so `github.svg` sits beside `styles.css` in `content/`. The `Feed`,
+`Sitemap` and `llms.txt` entries carry the path of your `BaseUrl`, so match them by the end of their address
+with `$=`.
 
 ## Load scripts in dependency order
 

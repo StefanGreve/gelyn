@@ -315,16 +315,9 @@ else before the build starts and names the entry by its index, such as `FooterLi
 `javascript:` URL off every page you publish. A relative URL is rejected too, so give a page of your own site its
 full address.
 
-The generated entries are labeled in English, like the rest of the footer, whatever `Language` says.
-
-The markup carries no icons and no classes. Icons are your stylesheet's job, which can select a link by its
-address and draw one with `::before`:
-
-```css
-body > footer a[href^="https://github.com/"]::before {
-  content: url("github.svg");
-}
-```
+The generated entries are labeled in English, like the rest of the footer, whatever `Language` says. The
+markup carries no icons and no classes, so a stylesheet selects a link by its address, as
+[Add icons to footer links](recipes.md#add-icons-to-footer-links) shows.
 
 ## Themes
 
