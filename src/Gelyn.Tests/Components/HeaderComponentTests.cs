@@ -184,6 +184,7 @@ public partial class HeaderComponentTests
             EnableSyntaxHighlighting = false,
             EnableComments = false,
             Body = ReadOnlyMemory<byte>.Empty,
+            MarkdownBody = ReadOnlyMemory<byte>.Empty,
             InNavigation = true,
             IsNotFoundPage = false,
             InFeed = false,

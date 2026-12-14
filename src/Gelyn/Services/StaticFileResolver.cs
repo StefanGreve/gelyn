@@ -45,6 +45,7 @@ internal sealed class StaticFileResolver
 
     private const string HtmlContentType = MediaTypeNames.Text.Html + Charset;
     private const string PlainTextContentType = MediaTypeNames.Text.Plain + Charset;
+    private const string MarkdownContentType = MediaTypeNames.Text.Markdown + Charset;
     private const string CssContentType = MediaTypeNames.Text.Css + Charset;
     private const string JavaScriptContentType = MediaTypeNames.Text.JavaScript + Charset;
     private const string XmlContentType = MediaTypeNames.Application.Xml + Charset;
@@ -201,6 +202,7 @@ internal sealed class StaticFileResolver
             var value when value.Equals(FileExtensions.JavaScript, StringComparison.OrdinalIgnoreCase) => JavaScriptContentType,
             var value when value.Equals(FileExtensions.JavaScriptModule, StringComparison.OrdinalIgnoreCase) => JavaScriptContentType,
             var value when value.Equals(FileExtensions.PlainText, StringComparison.OrdinalIgnoreCase) => PlainTextContentType,
+            var value when value.Equals(FileExtensions.Markdown, StringComparison.OrdinalIgnoreCase) => MarkdownContentType,
             var value when value.Equals(FileExtensions.Xml, StringComparison.OrdinalIgnoreCase) => XmlContentType,
             var value when value.Equals(FileExtensions.Svg, StringComparison.OrdinalIgnoreCase) => SvgContentType,
             var value when value.Equals(FileExtensions.Json, StringComparison.OrdinalIgnoreCase) => MediaTypeNames.Application.Json,

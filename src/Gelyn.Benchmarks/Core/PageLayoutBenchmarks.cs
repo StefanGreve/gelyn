@@ -55,7 +55,7 @@ public class PageLayoutBenchmarks
         var bodies = new PageBodies();
         this._bodies = bodies;
 
-        IReadOnlyList<ContentPage> pages = pipeline.Render(pipeline.Scan(site.Options), bodies, CancellationToken.None);
+        IReadOnlyList<ContentPage> pages = pipeline.Render(pipeline.Scan(site.Options), bodies, keepMarkdown: false, CancellationToken.None);
         var layout = new LayoutContext(site.Options, pages);
         ContentPage page = pages.Single(static candidate => candidate.OutputPath == MeasuredPage);
 

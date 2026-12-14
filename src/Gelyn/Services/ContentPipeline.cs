@@ -115,7 +115,10 @@ internal sealed class ContentPipeline
     ///     are the files a page's front matter may declare.
     /// </param>
     /// <param name="bodies">
-    ///     The owner the body of each page is allocated from.
+    ///     The owner the body and the Markdown version of each page are allocated from.
+    /// </param>
+    /// <param name="keepMarkdown">
+    ///     Indicates whether each page keeps a Markdown version of its source to publish beside it.
     /// </param>
     /// <param name="cancellationToken">
     ///     Token used to cancel the operation.
@@ -126,7 +129,7 @@ internal sealed class ContentPipeline
     /// <exception cref="BuildException">
     ///     A front matter block is malformed, or declares a stylesheet or a script the scan did not locate.
     /// </exception>
-    public IReadOnlyList<ContentPage> Render(IReadOnlyList<ContentItem> items, PageBodies bodies, CancellationToken cancellationToken)
+    public IReadOnlyList<ContentPage> Render(IReadOnlyList<ContentItem> items, PageBodies bodies, bool keepMarkdown, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(bodies);
@@ -140,21 +143,22 @@ internal sealed class ContentPipeline
 
         ContentItem[] pages = [.. items.Where(static item => item.Kind is ContentKind.Page)];
 
-        return OrderedParallel.Select(pages, item => this.RenderPage(item, files, bodies), cancellationToken);
+        return OrderedParallel.Select(pages, item => this.RenderPage(item, files, bodies, keepMarkdown), cancellationToken);
     }
 
     #region Helpers
 
     // Read synchronously, because the caller already runs pages in parallel and an asynchronous read of a
     // small file costs more in overlapped I/O and continuations than it frees up.
-    private ContentPage RenderPage(ContentItem item, Dictionary<string, ContentItem> files, PageBodies bodies)
+    private ContentPage RenderPage(ContentItem item, Dictionary<string, ContentItem> files, PageBodies bodies, bool keepMarkdown)
     {
         string markdown = this._fileSystem.File.ReadText(item.SourcePath);
         RenderedMarkdown document;
 
         try
         {
-            document = MarkdownRenderer.Render(markdown, bodies);
+            // The not-found page is served at whichever address missed, so it has no address to publish a version at.
+            document = MarkdownRenderer.Render(markdown, bodies, keepMarkdown && !item.IsNotFoundPage);
         }
         catch (FrontMatterException exception)
         {

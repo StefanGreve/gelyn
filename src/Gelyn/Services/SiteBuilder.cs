@@ -122,7 +122,7 @@ internal sealed class SiteBuilder
         clock.Charge(BuildPhase.Scan);
 
         using var bodies = new PageBodies();
-        IReadOnlyList<ContentPage> pages = this._pipeline.Render(items, bodies, cancellationToken);
+        IReadOnlyList<ContentPage> pages = this._pipeline.Render(items, bodies, options.EnableLlmsTxt, cancellationToken);
         clock.Charge(BuildPhase.Render);
 
         foreach (ContentPage page in pages)
@@ -181,6 +181,7 @@ internal sealed class SiteBuilder
             AtomFeed.FileName => "the generated feed",
             Sitemap.FileName => "the generated sitemap",
             LlmsTxt.FileName => "the generated llms.txt",
+            _ when path.EndsWith(FileExtensions.Markdown, StringComparison.OrdinalIgnoreCase) => "the Markdown version of a page",
             _ => "a file of the theme",
         };
 
@@ -193,9 +194,13 @@ internal sealed class SiteBuilder
         var known = new HashSet<string>(StringComparer.Ordinal) { string.Empty };
         List<string> directories = [string.Empty];
 
+        // Case-insensitive, since a disk that ignores case would let a copy overwrite a generated document.
+        var claimed = new Dictionary<string, ContentItem>(items.Count, StringComparer.OrdinalIgnoreCase);
+
         foreach (ContentItem item in items)
         {
             files.Add(item.OutputPath);
+            claimed.TryAdd(item.OutputPath, item);
 
             int first = directories.Count;
 
@@ -213,7 +218,7 @@ internal sealed class SiteBuilder
 
         foreach (GeneratedDocument document in composed)
         {
-            if (items.FirstOrDefault(item => item.OutputPath.Equals(document.Path, StringComparison.OrdinalIgnoreCase)) is ContentItem item)
+            if (claimed.TryGetValue(document.Path, out ContentItem? item))
                 throw new BuildException($"'{item.SourcePath}' and {DescribeGenerated(document.Path)} both publish '{document.Path}'.");
 
             files.Add(document.Path);
@@ -265,7 +270,7 @@ internal sealed class SiteBuilder
         string[] written = OrderedParallel.For(pages.Count + composed.Count, index =>
             index < pages.Count
                 ? this.WritePage(layout, pages[index], bodies, outputDirectory, isMeasuring, ref composeTicks, ref writeTicks)
-                : this.WriteGenerated(composed[index - pages.Count], outputDirectory, isMeasuring, ref writeTicks), cancellationToken);
+                : this.WriteGenerated(composed[index - pages.Count], bodies, outputDirectory, isMeasuring, ref writeTicks), cancellationToken);
 
         clock.Split(composeTicks, writeTicks);
 
@@ -293,11 +298,14 @@ internal sealed class SiteBuilder
         return page.OutputPath;
     }
 
-    private string WriteGenerated(GeneratedDocument document, string outputDirectory, bool isMeasuring, ref long writeTicks)
+    private string WriteGenerated(GeneratedDocument document, PageBodies bodies, string outputDirectory, bool isMeasuring, ref long writeTicks)
     {
         long started = isMeasuring ? Stopwatch.GetTimestamp() : 0;
 
         this._fileSystem.File.WriteAllBytes(this._fileSystem.Path.Combine(outputDirectory, document.Path), document.Contents.Span);
+
+        // Frees a Markdown version. The managed bytes of every other document are left to the collector.
+        bodies.Release(document.Contents);
 
         if (isMeasuring) Interlocked.Add(ref writeTicks, Stopwatch.GetTimestamp() - started);
 
@@ -336,7 +344,17 @@ internal sealed class SiteBuilder
             composed.Add(new GeneratedDocument { Path = Sitemap.FileName, Contents = sitemap });
 
         if (options.EnableLlmsTxt)
+        {
             composed.Add(new GeneratedDocument { Path = LlmsTxt.FileName, Contents = LlmsTxt.Render(options, pages) });
+
+            foreach (ContentPage page in pages)
+            {
+                if (page.IsNotFoundPage) continue;
+
+                string path = this._fileSystem.Path.ChangeExtension(page.OutputPath, FileExtensions.Markdown);
+                composed.Add(new GeneratedDocument { Path = path, Contents = page.MarkdownBody });
+            }
+        }
 
         composed.AddRange(this.CollectThemeFiles(items, options));
 

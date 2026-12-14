@@ -1286,7 +1286,7 @@ public class ContentPipelineTests
         using var bodies = new PageBodies();
 
         // Act
-        IReadOnlyList<ContentPage> pages = fixture.Pipeline.Render(items, bodies, CancellationToken.None);
+        IReadOnlyList<ContentPage> pages = fixture.Pipeline.Render(items, bodies, keepMarkdown: false, CancellationToken.None);
 
         // Assert
         await Assert.That(string.Join(',', pages.Select(static page => page.Href)))
@@ -1317,11 +1317,11 @@ public class ContentPipelineTests
         ContentItem first = items.Single(static item => item.Href == "/page010.html");
         using var bodies = new PageBodies();
 
-        var expected = await Assert.That(() => fixture.Pipeline.Render([first], bodies, CancellationToken.None))
+        var expected = await Assert.That(() => fixture.Pipeline.Render([first], bodies, keepMarkdown: false, CancellationToken.None))
             .Throws<BuildException>();
 
         // Act and Assert
-        await Assert.That(() => fixture.Pipeline.Render(items, bodies, CancellationToken.None))
+        await Assert.That(() => fixture.Pipeline.Render(items, bodies, keepMarkdown: false, CancellationToken.None))
             .Throws<BuildException>()
             .WithMessage(expected!.Message);
     }
@@ -1343,7 +1343,7 @@ public class ContentPipelineTests
         using var bodies = new PageBodies();
 
         // Act
-        BuildException? exception = await Assert.That(() => fixture.Pipeline.Render(items, bodies, CancellationToken.None)).Throws<BuildException>();
+        BuildException? exception = await Assert.That(() => fixture.Pipeline.Render(items, bodies, keepMarkdown: false, CancellationToken.None)).Throws<BuildException>();
 
         // Assert
         using (Assert.Multiple())
@@ -1367,7 +1367,7 @@ public class ContentPipelineTests
         using var bodies = new PageBodies();
 
         // Act and Assert
-        await Assert.That(() => fixture.Pipeline.Render(items, bodies, cancellation.Token))
+        await Assert.That(() => fixture.Pipeline.Render(items, bodies, keepMarkdown: false, cancellation.Token))
             .Throws<OperationCanceledException>();
     }
 
@@ -1401,7 +1401,7 @@ public class ContentPipelineTests
         string.Join(Environment.NewLine, "---", line, "---");
 
     private static IReadOnlyList<ContentPage> Render(ContentFixture fixture, PageBodies bodies) =>
-        fixture.Pipeline.Render(Scan(fixture), bodies, CancellationToken.None);
+        fixture.Pipeline.Render(Scan(fixture), bodies, keepMarkdown: false, CancellationToken.None);
 
     #endregion
 }

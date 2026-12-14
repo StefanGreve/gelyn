@@ -89,8 +89,9 @@ internal sealed class SiteOptions
     public bool EnableSitemap { get; set; }
 
     /// <summary>
-    ///     Indicates whether the build writes llms.txt, an index of the site's pages for agents. Its links are
-    ///     relative, so it does not require <see cref="BaseUrl"/>.
+    ///     Indicates whether the build writes llms.txt, an index of the site's pages for agents, and a Markdown
+    ///     version beside every page, which the index links. Its links are relative, so it does not require
+    ///     <see cref="BaseUrl"/>.
     /// </summary>
     /// <example>
     ///     true

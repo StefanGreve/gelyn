@@ -364,6 +364,7 @@ public class FooterComponentTests
             EnableSyntaxHighlighting = false,
             EnableComments = false,
             Body = "<p>Home</p>"u8.ToArray(),
+            MarkdownBody = ReadOnlyMemory<byte>.Empty,
             InNavigation = true,
             IsNotFoundPage = false,
             InFeed = false,

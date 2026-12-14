@@ -325,6 +325,7 @@ public class StaticFileResolverTests
     [Arguments("app.js", "text/javascript; charset=utf-8")]
     [Arguments("app.mjs", "text/javascript; charset=utf-8")]
     [Arguments("robots.txt", "text/plain; charset=utf-8")]
+    [Arguments("content.md", "text/markdown; charset=utf-8")]
     [Arguments("sitemap.xml", "application/xml; charset=utf-8")]
     [Arguments("logo.svg", "image/svg+xml; charset=utf-8")]
     [Arguments("data.json", "application/json")]

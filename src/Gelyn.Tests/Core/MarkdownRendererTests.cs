@@ -189,9 +189,113 @@ public class MarkdownRendererTests
 
     #endregion // Body Tests
 
+    #region Markdown Version Tests
+
+    /// <summary>
+    ///     Verifies that no Markdown version is kept unless the render is asked for one, so that a build with
+    ///     the setting off allocates nothing more.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_IsEmptyByDefault()
+    {
+        // Arrange
+        using var bodies = new PageBodies();
+
+        // Act
+        RenderedMarkdown rendered = MarkdownRenderer.Render("# Body", bodies);
+
+        // Assert
+        await Assert.That(rendered.MarkdownBody.IsEmpty).IsTrue();
+    }
+
+    /// <summary>
+    ///     Verifies that keeping a Markdown version leaves the rendered HTML as it is without one.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_LeavesTheHtmlAlone()
+    {
+        // Arrange
+        using var bodies = new PageBodies();
+        const string markdown = "---\ntitle: Home\n---\n\n# Body\n\n[TOC]\n\n## Part\n\n[TOD]\n";
+
+        // Act
+        string without = DecodeBody(MarkdownRenderer.Render(markdown, bodies));
+        string with = DecodeBody(MarkdownRenderer.Render(markdown, bodies, keepMarkdown: true));
+
+        // Assert
+        await Assert.That(with).IsEqualTo(without);
+    }
+
+    /// <summary>
+    ///     Verifies that the version leaves out the front matter, every top-level <c>[TOC]</c> and <c>[TOD]</c>
+    ///     paragraph and the blank lines after each, and ends on exactly one line feed.
+    /// </summary>
+    [Test]
+    [Arguments("---\ntitle: Home\n---\n\n# Body\n", "# Body\n")]
+    [Arguments("---\ntitle: Home\n---\n", "")]
+    [Arguments("# A\n\n[TOC]\n\n## B\n\n[TOD]\n\nEnd", "# A\n\n## B\n\nEnd\n")]
+    [Arguments("# A\n\n  [TOD]  \n\nEnd\n", "# A\n\nEnd\n")]
+    [Arguments("# A\n\n[TOC]\n", "# A\n")]
+    [Arguments("[TOC]\n\n# A\n\n\n", "# A\n")]
+    public async Task Render_Test_MarkdownVersion_CutsTheComputedBlocks(string markdown, string expected)
+    {
+        // Arrange
+        using var bodies = new PageBodies();
+
+        // Act
+        RenderedMarkdown rendered = MarkdownRenderer.Render(markdown, bodies, keepMarkdown: true);
+
+        // Assert
+        await Assert.That(DecodeVersion(rendered)).IsEqualTo(expected);
+    }
+
+    /// <summary>
+    ///     Verifies that a marker the layout never substitutes, inside a code span, a fenced block or a list
+    ///     item, stays in the version as written, together with the author's formatting.
+    /// </summary>
+    [Test]
+    [Arguments("Write `[TOD]` alone.")]
+    [Arguments("```\n[TOD]\n```")]
+    [Arguments("```\n[TOC]\n```")]
+    [Arguments("- [TOD]")]
+    [Arguments("*  Item\n\nText   with  spaces")]
+    [Arguments("    indented code")]
+    public async Task Render_Test_MarkdownVersion_KeepsEverythingElse(string markdown)
+    {
+        // Arrange
+        using var bodies = new PageBodies();
+
+        // Act
+        RenderedMarkdown rendered = MarkdownRenderer.Render(markdown, bodies, keepMarkdown: true);
+
+        // Assert
+        await Assert.That(DecodeVersion(rendered)).IsEqualTo(markdown + "\n");
+    }
+
+    /// <summary>
+    ///     Verifies that every carriage return is folded into a line feed, alone or in a pair, as the HTML of a
+    ///     page is.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_MarkdownVersion_FoldsLineEndings()
+    {
+        // Arrange
+        using var bodies = new PageBodies();
+
+        // Act
+        RenderedMarkdown rendered = MarkdownRenderer.Render("---\r\ntitle: Home\r\n---\r\n\r\na\r\n\r\n[TOC]\r\n\r\nb\rc", bodies, keepMarkdown: true);
+
+        // Assert
+        await Assert.That(DecodeVersion(rendered)).IsEqualTo("a\n\nb\nc\n");
+    }
+
+    #endregion // Markdown Version Tests
+
     #region Helpers
 
     private static string DecodeBody(RenderedMarkdown rendered) => Encoding.UTF8.GetString(rendered.Body.Span);
+
+    private static string DecodeVersion(RenderedMarkdown rendered) => Encoding.UTF8.GetString(rendered.MarkdownBody.Span);
 
     #endregion
 }

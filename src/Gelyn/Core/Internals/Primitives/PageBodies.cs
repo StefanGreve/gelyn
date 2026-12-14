@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Gelyn.Core.Internals.Primitives;
 
 /// <summary>
-///     Owns the HTML bodies of one build's pages, which it keeps in native memory.
+///     Owns the HTML bodies and the Markdown versions of one build's pages, which it keeps in native memory.
 /// </summary>
 /// <remarks>
 ///     A body lives from the render of its page to the write, long enough to be promoted to generation 2 or to start

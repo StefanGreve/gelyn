@@ -1648,7 +1648,7 @@ public partial class SiteBuilderTests
 
     /// <summary>
     ///     Verifies that llms.txt is written beside the pages, lists every page but the not-found page in scan
-    ///     order, links each relative to itself, and is reported apart from the pages.
+    ///     order, links the Markdown version of each relative to itself, and is reported apart from the pages.
     /// </summary>
     /// <remarks>
     ///     The base URL carries a path, which every href holds and no link in the document may repeat.
@@ -1668,11 +1668,11 @@ public partial class SiteBuilderTests
         // Assert
         string expected = string.Join(',', report.Pages
             .Where(static page => page != "404.html")
-            .Select(static page => page.Replace(Path.DirectorySeparatorChar, '/')));
+            .Select(static page => Path.ChangeExtension(page, ".md").Replace(Path.DirectorySeparatorChar, '/')));
 
         using (Assert.Multiple())
         {
-            await Assert.That(report.Generated).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(report.Generated).Contains("llms.txt");
             await Assert.That(report.Pages).Contains("404.html");
             await Assert.That(LlmsTxtLinks(fixture)).IsEqualTo(expected);
             await Assert.That(ReadLlmsTxt(fixture)).Contains("\nBase URL: https://example.com/gelyn/docs/\n");
@@ -1696,7 +1696,7 @@ public partial class SiteBuilderTests
         // Assert
         string text = ReadLlmsTxt(fixture);
         int blog = text.IndexOf("\n## Blog\n", StringComparison.Ordinal);
-        int retro = text.IndexOf("(blog/2026/retro.html)", StringComparison.Ordinal);
+        int retro = text.IndexOf("(blog/2026/retro.md)", StringComparison.Ordinal);
         int blogs = text.IndexOf("\n## blogs\n", StringComparison.Ordinal);
 
         using (Assert.Multiple())
@@ -1723,15 +1723,15 @@ public partial class SiteBuilderTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(report.Generated).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(report.Generated).Contains("llms.txt");
             await Assert.That(ReadLlmsTxt(fixture)).DoesNotContain("Base URL:");
             await Assert.That(Warnings(fixture)).IsEmpty();
         }
     }
 
     /// <summary>
-    ///     Verifies that llms.txt is counted among the files the build produced, so that the total the command
-    ///     prints accounts for it.
+    ///     Verifies that llms.txt and the Markdown versions are counted among the files the build produced, so
+    ///     that the total the command prints accounts for them.
     /// </summary>
     [Test]
     public async Task BuildAsync_Test_LlmsTxt_IsCountedAmongTheFilesWritten()
@@ -1746,7 +1746,7 @@ public partial class SiteBuilderTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(report.Generated.Count).IsEqualTo(1);
+            await Assert.That(report.Generated.Count).IsEqualTo(report.Pages.Count + 1);
             await Assert.That(report.FileCount).IsEqualTo(written);
             await Assert.That(Count(fixture, EventIds.WRITE_COMPLETED, "FileCount")).IsEqualTo(written);
             await Assert.That(Count(fixture, EventIds.BUILD_COMPLETED, "FileCount")).IsEqualTo(written);
@@ -1770,12 +1770,13 @@ public partial class SiteBuilderTests
         {
             await Assert.That(report.Generated).IsEmpty();
             await Assert.That(fixture.OutputHolds("llms.txt")).IsFalse();
+            await Assert.That(fixture.OutputHolds("index.md")).IsFalse();
         }
     }
 
     /// <summary>
-    ///     Verifies that llms.txt survives the build that follows the one writing it, which no source accounts
-    ///     for and the prune would otherwise delete, and that it keeps its bytes.
+    ///     Verifies that llms.txt and the Markdown versions survive the build that follows the one writing them,
+    ///     which no source accounts for and the prune would otherwise delete, and that they keep their bytes.
     /// </summary>
     [Test]
     public async Task BuildAsync_Test_LlmsTxt_SurvivesTheNextBuild()
@@ -1785,6 +1786,7 @@ public partial class SiteBuilderTests
 
         await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
         string before = ReadLlmsTxt(fixture);
+        string version = ReadVersion(fixture, "index.md");
 
         // Act
         BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
@@ -1794,11 +1796,13 @@ public partial class SiteBuilderTests
         {
             await Assert.That(report.Removed).IsEmpty();
             await Assert.That(ReadLlmsTxt(fixture)).IsEqualTo(before);
+            await Assert.That(ReadVersion(fixture, "index.md")).IsEqualTo(version);
         }
     }
 
     /// <summary>
-    ///     Verifies that llms.txt left behind by a build that had the setting on is deleted once it is off.
+    ///     Verifies that llms.txt and the Markdown versions left behind by a build that had the setting on are
+    ///     deleted once it is off.
     /// </summary>
     [Test]
     public async Task BuildAsync_Test_LlmsTxt_IsRemovedOnceTheSettingIsOff()
@@ -1816,7 +1820,14 @@ public partial class SiteBuilderTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(report.Removed).IsEquivalentTo(["llms.txt"]);
+            await Assert.That(report.Removed).IsEquivalentTo([
+                "llms.txt",
+                "index.md",
+                Path.Combine("blog", "index.md"),
+                Path.Combine("blog", "hello.md"),
+                Path.Combine("blog", "later.md"),
+                Path.Combine("blog", "draft.md"),
+            ]);
             await Assert.That(fixture.OutputHolds("llms.txt")).IsFalse();
         }
     }
@@ -1858,6 +1869,52 @@ public partial class SiteBuilderTests
             await Assert.That(report.Copies).IsEquivalentTo(["llms.txt"]);
             await Assert.That(ReadLlmsTxt(fixture)).IsEqualTo("# Hand-written");
         }
+    }
+
+    /// <summary>
+    ///     Verifies that a Markdown version is written beside every page under the page's name, and that none is
+    ///     written for the not-found page, which has no address of its own.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_MarkdownVersion_IsWrittenBesideEveryPage()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished()
+            .Write("404.md", "Not found")
+            .WithLlmsTxt();
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        string[] expected = [.. report.Pages
+            .Where(static page => page != "404.html")
+            .Select(static page => Path.ChangeExtension(page, ".md"))];
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(report.Generated.Where(static path => path != "llms.txt")).IsEquivalentTo(expected);
+            await Assert.That(fixture.OutputHolds("404.md")).IsFalse();
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a Markdown version holds the source without its front matter and its table of
+    ///     contents, with every line ending on a line feed.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_MarkdownVersion_HoldsTheCutSource()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreatePublished()
+            .WriteFile("about.md", "---\r\ntitle: About\r\n---\r\n\r\n# About\r\n\r\n[TOC]\r\n\r\n## One\r\n\r\nText.\r\n")
+            .WithLlmsTxt();
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        await Assert.That(ReadVersion(fixture, "about.md")).IsEqualTo("# About\n\n## One\n\nText.\n");
     }
 
     #endregion // llms.txt Tests
@@ -3205,6 +3262,9 @@ public partial class SiteBuilderTests
 
     private static string ReadLlmsTxt(ContentFixture fixture) =>
         fixture.ReadOutput(fixture.FileSystem.Path.Combine(fixture.OutputRoot, "llms.txt"));
+
+    private static string ReadVersion(ContentFixture fixture, string relativePath) =>
+        fixture.ReadOutput(fixture.FileSystem.Path.Combine(fixture.OutputRoot, relativePath));
 
     // The target of every entry, joined, because IsEquivalentTo disregards the order under test.
     private static string LlmsTxtLinks(ContentFixture fixture) =>

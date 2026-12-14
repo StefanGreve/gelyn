@@ -468,6 +468,7 @@ public class HeadComponentTests
             EnableSyntaxHighlighting = false,
             EnableComments = false,
             Body = "<p>Home</p>"u8.ToArray(),
+            MarkdownBody = ReadOnlyMemory<byte>.Empty,
             InNavigation = true,
             IsNotFoundPage = isNotFound,
             InFeed = false,

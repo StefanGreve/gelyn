@@ -32,7 +32,7 @@ public class LlmsTxtTests
         string text = Render(options, [Page("index.html", "Home")]);
 
         // Assert
-        await Assert.That(text).IsEqualTo("# Docs\n\n## Pages\n\n- [Home](index.html)\n");
+        await Assert.That(text).IsEqualTo("# Docs\n\n## Pages\n\n- [Home](index.md)\n");
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public class LlmsTxtTests
 
         // Assert
         await Assert.That(text).IsEqualTo(
-            "# Docs\n\n> A site.\n\nBase URL: https://example.com/gelyn/\n\n## Pages\n\n- [Home](index.html)\n");
+            "# Docs\n\n> A site.\n\nBase URL: https://example.com/gelyn/\n\n## Pages\n\n- [Home](index.md)\n");
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public class LlmsTxtTests
 
         // Assert
         await Assert.That(text).EndsWith(
-            "## Pages\n\n- [Home](index.html)\n- [Zebra](zebra.html)\n- [Apple](apple.html)\n");
+            "## Pages\n\n- [Home](index.md)\n- [Zebra](zebra.md)\n- [Apple](apple.md)\n");
     }
 
     /// <summary>
@@ -126,9 +126,9 @@ public class LlmsTxtTests
 
         // Assert
         await Assert.That(text).EndsWith(
-            "## Pages\n\n- [Home](index.html)\n\n" +
-            "## Blog\n\n- [Blog](blog/index.html)\n- [Hello](blog/hello.html)\n- [Retro](blog/2026/retro.html)\n\n" +
-            "## notes\n\n- [One](notes/one.html)\n");
+            "## Pages\n\n- [Home](index.md)\n\n" +
+            "## Blog\n\n- [Blog](blog/index.md)\n- [Hello](blog/hello.md)\n- [Retro](blog/2026/retro.md)\n\n" +
+            "## notes\n\n- [One](notes/one.md)\n");
     }
 
     /// <summary>
@@ -142,7 +142,7 @@ public class LlmsTxtTests
         string text = Render(new SiteOptions { Title = "Docs" }, [Page(Native("blog/hello.html"), "Hello")]);
 
         // Assert
-        await Assert.That(text).IsEqualTo("# Docs\n\n## blog\n\n- [Hello](blog/hello.html)\n");
+        await Assert.That(text).IsEqualTo("# Docs\n\n## blog\n\n- [Hello](blog/hello.md)\n");
     }
 
     #endregion // Section Tests
@@ -159,7 +159,7 @@ public class LlmsTxtTests
         string text = Render(new SiteOptions(), [Page("cli.html", "CLI") with { Description = "Every command." }]);
 
         // Assert
-        await Assert.That(text).EndsWith("- [CLI](cli.html): Every command.\n");
+        await Assert.That(text).EndsWith("- [CLI](cli.md): Every command.\n");
     }
 
     /// <summary>
@@ -179,7 +179,7 @@ public class LlmsTxtTests
         string text = Render(options, [Page("index.html", "Home") with { Description = description }]);
 
         // Assert
-        await Assert.That(text).EndsWith("- [Home](index.html)\n");
+        await Assert.That(text).EndsWith("- [Home](index.md)\n");
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public class LlmsTxtTests
         string text = Render(new SiteOptions(), [Page("a.html", "A") with { Description = "One\r\ntwo\nthree " }]);
 
         // Assert
-        await Assert.That(text).EndsWith("- [A](a.html): One two three\n");
+        await Assert.That(text).EndsWith("- [A](a.md): One two three\n");
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ public class LlmsTxtTests
         string text = Render(new SiteOptions(), [Page("a.html", @"Arrays [] and \ paths")]);
 
         // Assert
-        await Assert.That(text).EndsWith(@"- [Arrays \[\] and \\ paths](a.html)" + "\n");
+        await Assert.That(text).EndsWith(@"- [Arrays \[\] and \\ paths](a.md)" + "\n");
     }
 
     /// <summary>
@@ -224,7 +224,7 @@ public class LlmsTxtTests
         string text = Render(new SiteOptions(), [page]);
 
         // Assert
-        await Assert.That(text).EndsWith("- [Tips](c%23%20tips/a%20b.html)\n");
+        await Assert.That(text).EndsWith("- [Tips](c%23%20tips/a%20b.md)\n");
     }
 
     /// <summary>
@@ -244,7 +244,7 @@ public class LlmsTxtTests
         string text = Render(options, [page]);
 
         // Assert
-        await Assert.That(text).EndsWith("- [Hello](blog/hello.html)\n");
+        await Assert.That(text).EndsWith("- [Hello](blog/hello.md)\n");
     }
 
     #endregion // Entry Tests
@@ -316,6 +316,7 @@ public class LlmsTxtTests
             EnableSyntaxHighlighting = false,
             EnableComments = false,
             Body = ReadOnlyMemory<byte>.Empty,
+            MarkdownBody = ReadOnlyMemory<byte>.Empty,
             InNavigation = true,
             IsNotFoundPage = false,
             InFeed = false,

@@ -25,4 +25,9 @@ internal sealed record RenderedMarkdown
     ///     The rendered HTML body as UTF-8, excluding the front matter block.
     /// </summary>
     public required ReadOnlyMemory<byte> Body { get; init; }
+
+    /// <summary>
+    ///     The Markdown version of the file as UTF-8, which is empty unless the render was asked to keep one.
+    /// </summary>
+    public required ReadOnlyMemory<byte> MarkdownBody { get; init; }
 }

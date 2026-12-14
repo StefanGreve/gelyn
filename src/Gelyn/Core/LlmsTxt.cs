@@ -136,7 +136,10 @@ internal static class LlmsTxt
         writer.Write("- [");
         writer.WriteLinkText(page.Title);
         writer.Write("](");
-        writer.Write(page.Href.AsSpan(prefix.Length));
+
+        // The Markdown version, which sits beside the page under the extension it was written in.
+        writer.Write(page.Href.AsSpan(prefix.Length, page.Href.Length - prefix.Length - FileExtensions.Html.Length));
+        writer.Write(FileExtensions.Markdown);
         writer.Write(')');
 
         // A note repeating the summary tells an agent nothing the blockquote has not. A line break would end the

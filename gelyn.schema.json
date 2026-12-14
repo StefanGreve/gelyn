@@ -83,7 +83,7 @@
       ]
     },
     "EnableLlmsTxt": {
-      "description": "Indicates whether the build writes llms.txt, an index of the site's pages for agents. Its links are relative, so it does not require BaseUrl.",
+      "description": "Indicates whether the build writes llms.txt, an index of the site's pages for agents, and a Markdown version beside every page, which the index links. Its links are relative, so it does not require BaseUrl.",
       "type": "boolean",
       "default": false,
       "examples": [

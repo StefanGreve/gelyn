@@ -35,6 +35,7 @@ internal static class Mapper
             EnableSyntaxHighlighting = document.FrontMatter?.EnableSyntaxHighlighting ?? false,
             EnableComments = document.FrontMatter?.EnableComments ?? false,
             Body = document.Body,
+            MarkdownBody = document.MarkdownBody,
             InNavigation = item.InNavigation,
             IsNotFoundPage = item.IsNotFoundPage,
             InFeed = document.FrontMatter?.EnableFeed ?? false,

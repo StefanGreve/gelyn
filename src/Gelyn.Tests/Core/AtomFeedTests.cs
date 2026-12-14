@@ -462,6 +462,7 @@ public class AtomFeedTests
             EnableSyntaxHighlighting = false,
             EnableComments = false,
             Body = ReadOnlyMemory<byte>.Empty,
+            MarkdownBody = ReadOnlyMemory<byte>.Empty,
             InNavigation = false,
             IsNotFoundPage = false,
             InFeed = inFeed,

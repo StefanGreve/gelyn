@@ -221,7 +221,8 @@ Sitemap: https://example.com/sitemap.xml
 ## llms.txt
 
 `EnableLlmsTxt` publishes an [llms.txt](https://llmstxt.org/) document at `llms.txt` in the root of your output
-directory. It is the index an agent reads to find its way around your site:
+directory, and a Markdown version beside every page. The document is the index an agent reads to find its way
+around your site, and each entry links the Markdown version of a page:
 
 ```markdown
 # Gelyn
@@ -232,13 +233,13 @@ Base URL: https://example.com/
 
 ## Pages
 
-- [Getting started](index.html)
-- [Configuration](configuration.html): Every setting gelyn.json accepts, and its default.
+- [Getting started](index.md)
+- [Configuration](configuration.md): Every setting gelyn.json accepts, and its default.
 
 ## Blog
 
-- [Blog](blog/index.html)
-- [Hello](blog/hello.html): A first post.
+- [Blog](blog/index.md)
+- [Hello](blog/hello.md): A first post.
 ```
 
 The heading is your `Title`, and the quote is your `Description`, which Gelyn leaves out while it is unset.
@@ -258,6 +259,18 @@ your site.
 
 A file named `llms.txt` at the root of your content directory, in any letter case, stops the build while the
 setting is on, because both would publish the same path. Turn the setting off to publish an `llms.txt` of your own.
+
+The Markdown version of `blog/hello.md` is published at `blog/hello.md`, beside `blog/hello.html`. It holds your
+Markdown as you wrote it, without the front matter and without a `[TOC]` or `[TOD]` paragraph, since both are
+computed when the page is built. Every line ends on a line feed. A link such as `[About](about.md)` reaches the
+Markdown version of that page, so an agent can follow your links from one version to the next. The not-found page
+has no address of its own, so it gets no version.
+
+> [!WARNING]
+> GitHub Pages builds a site published from a branch with Jekyll, which renders every Markdown file without front
+> matter into an HTML page at the address of the page Gelyn wrote. Add an empty `.nojekyll` file to the root of
+> your output directory, which a build leaves in place. A site deployed by a GitHub Actions workflow skips Jekyll
+> and is not affected.
 
 ## Footer links
 

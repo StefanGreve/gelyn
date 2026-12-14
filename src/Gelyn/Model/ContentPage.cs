@@ -87,6 +87,16 @@ internal sealed record ContentPage
     public required ReadOnlyMemory<byte> Body { get; init; }
 
     /// <summary>
+    ///     The Markdown version published beside the page as UTF-8, which is empty while the build publishes
+    ///     none.
+    /// </summary>
+    /// <remarks>
+    ///     A build frees the version once it is written, after which a read throws
+    ///     <see cref="ObjectDisposedException"/>.
+    /// </remarks>
+    public required ReadOnlyMemory<byte> MarkdownBody { get; init; }
+
+    /// <summary>
     ///     Indicates whether the site navigation links the page. The landing page, root-level pages and the
     ///     index of each top-level folder are linked. No other page is, and neither is the not-found page.
     /// </summary>
