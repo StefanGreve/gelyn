@@ -1,0 +1,412 @@
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify the Tag
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Check the Tag
+        id: tag
+        if: ${{ github.ref_type == 'tag' }}
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor $Env:GITHUB_SHA origin/master
+
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::$Env:GITHUB_REF_NAME tags $Env:GITHUB_SHA, which is not on master."
+              exit 1
+          }
+
+          if (-not (git ls-remote --tags origin "refs/tags/$Env:GITHUB_REF_NAME^{}")) {
+              Write-Host "::error::$Env:GITHUB_REF_NAME is a lightweight tag. Release tags are annotated."
+              exit 1
+          }
+
+          $Version = $Env:GITHUB_REF_NAME.Substring(1)
+          "version=$Version" >> $Env:GITHUB_OUTPUT
+          "prerelease=$($Version.Contains('-') ? 'true' : 'false')" >> $Env:GITHUB_OUTPUT
+
+      - name: Extract the Changelog Entry
+        if: ${{ steps.tag.outputs.prerelease == 'false' }}
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          $Lines = @(Get-Content 'CHANGELOG.md')
+          $Pattern = "^## \[$([regex]::Escape($Env:VERSION))\] - \d{4}-\d{2}-\d{2}$"
+          $Start = @(0..($Lines.Count - 1) | Where-Object { $Lines[$_] -match $Pattern })
+
+          if ($Start.Count -ne 1) {
+              Write-Host "::error::CHANGELOG.md has no section '## [$Env:VERSION] - yyyy-MM-dd'."
+              exit 1
+          }
+
+          $End = $Lines.Count
+
+          foreach ($Index in ($Start[0] + 1)..($Lines.Count - 1)) {
+              if ($Lines[$Index] -match '^## |^<!-- References -->') {
+                  $End = $Index
+                  break
+              }
+          }
+
+          $Body = @($Lines[($Start[0] + 1)..($End - 1)] | ForEach-Object { $_ })
+          $Content = @($Body | Where-Object { $_ -match '\S' })
+          $Entries = @($Content | Where-Object { $_ -notmatch '^### ' })
+
+          if ($Entries.Count -eq 0) {
+              Write-Host "::error::The section of $Env:VERSION in CHANGELOG.md is empty."
+              exit 1
+          }
+
+          for ($Index = 0; $Index -lt $Content.Count; $Index++) {
+              $Heading = $Content[$Index]
+              $IsLast = $Index -eq $Content.Count - 1
+
+              if ($Heading -match '^### ' -and ($IsLast -or $Content[$Index + 1] -match '^### ')) {
+                  Write-Host "::error::CHANGELOG.md keeps the empty subsection '$Heading' under $Env:VERSION."
+                  exit 1
+              }
+          }
+
+          New-Item -ItemType Directory -Force -Path 'artifacts' | Out-Null
+          ($Body -join "`n").Trim() | Set-Content -Path 'artifacts/release-notes.md'
+
+      - name: Upload the Release Notes
+        if: ${{ steps.tag.outputs.prerelease == 'false' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: artifacts/release-notes.md
+          if-no-files-found: error
+
+  package:
+    name: Package (${{ matrix.rid }})
+    needs: verify
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-22.04
+          - rid: linux-arm64
+            os: ubuntu-22.04-arm
+          - rid: osx-arm64
+            os: macos-15
+          - rid: osx-x64
+            os: macos-15-intel
+          - rid: win-x64
+            os: windows-2025
+          - rid: win-arm64
+            os: windows-11-arm
+
+    env:
+      RID: ${{ matrix.rid }}
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            src/Gelyn/packages.lock.json
+            .config/dotnet-tools.json
+
+      - name: Pack the RID Package
+        shell: pwsh
+        run: dotnet pack src/Gelyn --configuration Release --runtime $Env:RID
+
+      - name: Assemble the Archive
+        id: archive
+        shell: pwsh
+        run: |
+          $Package = Get-Item "artifacts/nupkg/Gelyn.$Env:RID.*.nupkg"
+          $Version = $Package.Name -replace "^Gelyn\.$([regex]::Escape($Env:RID))\.(.+)\.nupkg$", '$1'
+          $Binary = $IsWindows ? 'gelyn.exe' : 'gelyn'
+          $Staging = New-Item -ItemType Directory -Force -Path 'artifacts/staging'
+          $Entries = [ordered]@{
+              "tools/any/$Env:RID/$Binary"     = $Binary
+              'THIRD-PARTY-NOTICES.TXT'        = 'THIRD-PARTY-NOTICES.TXT'
+              'THIRD-PARTY-NOTICES-DOTNET.TXT' = 'THIRD-PARTY-NOTICES-DOTNET.TXT'
+          }
+
+          $Missing = $null
+          $Zip = [System.IO.Compression.ZipFile]::OpenRead($Package.FullName)
+
+          try {
+              foreach ($Entry in $Entries.GetEnumerator()) {
+                  $ZipEntry = $Zip.GetEntry($Entry.Key)
+
+                  if ($null -eq $ZipEntry) {
+                      $Missing = $Entry.Key
+                      break
+                  }
+
+                  $Target = Join-Path $Staging.FullName $Entry.Value
+                  [System.IO.Compression.ZipFileExtensions]::ExtractToFile($ZipEntry, $Target, $true)
+              }
+          }
+          finally {
+              $Zip.Dispose()
+          }
+
+          if ($Missing) {
+              Write-Host "::error::$($Package.Name) holds no entry $Missing."
+              exit 1
+          }
+
+          Copy-Item -Path 'LICENSE.md' -Destination $Staging.FullName
+          $Files = @($Binary, 'LICENSE.md', 'THIRD-PARTY-NOTICES.TXT', 'THIRD-PARTY-NOTICES-DOTNET.TXT')
+          $Release = New-Item -ItemType Directory -Force -Path 'artifacts/release'
+
+          if ($IsWindows) {
+              $Paths = $Files | ForEach-Object { Join-Path $Staging.FullName $_ }
+              Compress-Archive -Path $Paths -DestinationPath "$($Release.FullName)/gelyn-$Version-$Env:RID.zip"
+          }
+          else {
+              chmod +x (Join-Path $Staging.FullName $Binary)
+              tar -czf "$($Release.FullName)/gelyn-$Version-$Env:RID.tar.gz" -C $Staging.FullName @Files
+
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host "::error::tar exited with code $LASTEXITCODE."
+                  exit 1
+              }
+          }
+
+          "binary=./artifacts/staging/$Binary" >> $Env:GITHUB_OUTPUT
+
+      - name: Run the Packaged Binary
+        shell: pwsh
+        env:
+          GELYN: ${{ steps.archive.outputs.binary }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          if ($IsLinux) {
+              Write-Host (ldd --version)[0]
+          }
+
+          $Actual = & $Env:GELYN --version
+          Write-Host "gelyn --version: $Actual"
+
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::gelyn --version exited with code $LASTEXITCODE."
+              exit 1
+          }
+
+          if ($Env:VERSION -and $Actual -ne $Env:VERSION) {
+              Write-Host "::error::The binary reports $Actual, the tag names $Env:VERSION."
+              exit 1
+          }
+
+          & $Env:GELYN build --config ./example/gelyn.json --output artifacts/site
+
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::gelyn build exited with code $LASTEXITCODE."
+              exit 1
+          }
+
+          if (-not (Test-Path 'artifacts/site/index.html')) {
+              Write-Host "::error::gelyn build wrote no index.html."
+              exit 1
+          }
+
+      - name: Upload the Archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/release/
+          if-no-files-found: error
+
+      - name: Upload the Package
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-${{ matrix.rid }}
+          path: artifacts/nupkg/Gelyn.${{ matrix.rid }}.*.nupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish to nuget.org
+    if: ${{ github.ref_type == 'tag' }}
+    needs: [ verify, package ]
+    runs-on: ubuntu-latest
+    environment: nuget
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            src/Gelyn/packages.lock.json
+            .config/dotnet-tools.json
+
+      - name: Pack the Pointer Package
+        shell: pwsh
+        run: dotnet pack src/Gelyn --configuration Release
+
+      - name: Download the RID Packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: nupkg-*
+          path: artifacts/nupkg
+          merge-multiple: true
+
+      - name: List the Packages
+        id: packages
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          $RuntimeIdentifiers = (dotnet msbuild src/Gelyn -getProperty:ToolPackageRuntimeIdentifiers).Trim() -split ';'
+
+          $Packages = @(
+              foreach ($RuntimeIdentifier in $RuntimeIdentifiers) {
+                  "artifacts/nupkg/Gelyn.$RuntimeIdentifier.$Env:VERSION.nupkg"
+              }
+              "artifacts/nupkg/Gelyn.$Env:VERSION.nupkg"
+          )
+
+          $Missing = @($Packages | Where-Object { -not (Test-Path $_) })
+          if ($Missing.Count -gt 0) {
+              Write-Host "::error::Missing packages for version $($Env:VERSION): $($Missing -join ', ')"
+              exit 1
+          }
+
+          "list=$($Packages -join ';')" >> $Env:GITHUB_OUTPUT
+
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the Packages
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          PACKAGES: ${{ steps.packages.outputs.list }}
+        run: |
+          foreach ($Package in $Env:PACKAGES -split ';') {
+              dotnet nuget push $Package `
+                --api-key $Env:NUGET_API_KEY `
+                --source https://api.nuget.org/v3/index.json `
+                --skip-duplicate
+
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host "::error::Failed to push $Package."
+                  exit 1
+              }
+          }
+
+  release:
+    name: Publish the GitHub Release
+    needs: [ verify, publish ]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the Archives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: artifacts/release
+          merge-multiple: true
+
+      - name: Download the Release Notes
+        if: ${{ needs.verify.outputs.prerelease == 'false' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: artifacts
+
+      - name: Create the Release
+        shell: pwsh
+        working-directory: artifacts/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          $Archives = @(Get-ChildItem -Path 'gelyn-*' | Sort-Object Name)
+          $Sums = foreach ($Archive in $Archives) {
+              $Hash = (Get-FileHash -Path $Archive.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$Hash  $($Archive.Name)"
+          }
+
+          $Sums | Set-Content -Path 'SHA256SUMS'
+          $Assets = @($Archives.Name) + 'SHA256SUMS'
+
+          gh release view $Env:GITHUB_REF_NAME *> $null
+
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $Env:GITHUB_REF_NAME @Assets --clobber
+
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host "::error::Failed to upload the assets to the existing release $Env:GITHUB_REF_NAME."
+                  exit 1
+              }
+
+              gh release edit $Env:GITHUB_REF_NAME --draft=false
+              exit $LASTEXITCODE
+          }
+
+          $Notes = @('--notes-file', '../release-notes.md')
+
+          if ($Env:PRERELEASE -eq 'true') {
+              $Notes = @('--prerelease', '--generate-notes')
+          }
+
+          gh release create $Env:GITHUB_REF_NAME @Assets --verify-tag --title "Gelyn $Env:VERSION" @Notes
+
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::Failed to create the release $Env:GITHUB_REF_NAME."
+              exit 1
+          }

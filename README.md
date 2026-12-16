@@ -13,6 +13,7 @@
 [![Build][build-badge]][build-workflow]
 [![CodeQL][codeql-badge]][codeql-workflow]
 [![Documentation][docs-badge]][docs-site]
+[![Release][release-badge]][release-workflow]
 [![.NET][dotnet-badge]][dotnet-download]
 [![Platform][platform-badge]][known-rids]
 [![License][license-badge]][license]
@@ -76,6 +77,8 @@ Ask Claude to set up a blog, or invoke the skill directly:
 [codeql-badge]: https://github.com/StefanGreve/gelyn/actions/workflows/codeql.yml/badge.svg
 [codeql-workflow]: https://github.com/StefanGreve/gelyn/actions/workflows/codeql.yml
 [docs-badge]: https://github.com/StefanGreve/gelyn/actions/workflows/gelyn-build.yml/badge.svg
+[release-badge]: https://github.com/StefanGreve/gelyn/actions/workflows/release.yml/badge.svg?event=push
+[release-workflow]: https://github.com/StefanGreve/gelyn/actions/workflows/release.yml
 [docs-dev]: https://stefangreve.github.io/gelyn/dev.html
 [docs-markdown]: https://stefangreve.github.io/gelyn/markdown.html#extensions
 [docs-math]: https://stefangreve.github.io/gelyn/markdown.html#mathematics
