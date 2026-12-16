@@ -70,6 +70,22 @@ Ask Claude to set up a blog, or invoke the skill directly:
 /gelyn:bootstrap
 ```
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io][signpath-io], certificate by [SignPath Foundation][signpath-org].
+
+The release binaries and packages are built and signed by [`release.yml`][release-workflow] from this
+repository. The team roles are:
+
+- Committers: [contributors][contributors] whose pull requests were merged
+- Reviewers: collaborators with write access, who review and merge pull requests
+- Approvers: the repository owner, [StefanGreve][maintainer], who approves each signing request
+
+Gelyn will not transfer any information to other networked systems unless specifically requested by the
+user or the person installing or operating it. The generated pages load scripts from [jsDelivr][jsdelivr-privacy]
+for math, diagrams and syntax highlighting, and from [giscus][giscus-privacy] for comments, only when a page or
+the configuration enables these features.
+
 <!-- References -->
 
 [build-badge]: https://github.com/StefanGreve/gelyn/actions/workflows/dotnet-build.yml/badge.svg
@@ -102,3 +118,9 @@ Ask Claude to set up a blog, or invoke the skill directly:
 [claude-code]: https://claude.com/claude-code
 [marketplace]: https://github.com/StefanGreve/claude-plugins
 [known-rids]: https://learn.microsoft.com/en-us/dotnet/core/rid-catalog?source=recommendations#known-rids
+[signpath-io]: https://about.signpath.io
+[signpath-org]: https://signpath.org
+[maintainer]: https://github.com/StefanGreve
+[contributors]: https://github.com/StefanGreve/gelyn/graphs/contributors
+[jsdelivr-privacy]: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net
+[giscus-privacy]: https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md
