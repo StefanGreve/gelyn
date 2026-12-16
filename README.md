@@ -72,10 +72,11 @@ Ask Claude to set up a blog, or invoke the skill directly:
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io][signpath-io], certificate by [SignPath Foundation][signpath-org].
+Gelyn has applied for free code signing provided by [SignPath.io][signpath-io], certificate by
+[SignPath Foundation][signpath-org]. Current releases are not signed yet.
 
-The release binaries and packages are built and signed by [`release.yml`][release-workflow] from this
-repository. The team roles are:
+The release binaries and packages are built from this repository by [`release.yml`][release-workflow],
+which will also sign them once the application is approved. The team roles are:
 
 - Committers: [contributors][contributors] whose pull requests were merged
 - Reviewers: collaborators with write access, who review and merge pull requests
