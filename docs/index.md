@@ -1,7 +1,7 @@
 ---
 title: Getting started
 date: 2026-10-25
-revised: 2026-12-14
+revised: 2026-12-16
 description: A static site generator that turns a folder of Markdown into a website.
 enableSyntaxHighlighting: true
 ---
@@ -15,15 +15,11 @@ a site you can deploy.
 ## Install
 
 ```sh
-dotnet tool install -g gelyn
+dotnet tool install -g gelyn --prerelease
 ```
 
 Installing requires the .NET 10 SDK or later. The tool itself runs as a native executable, without a .NET
 runtime.
-
-> [!WARNING]
-> Gelyn is not on NuGet yet, so that command does not resolve until the first release ships. Until then,
-> build it from source and link the publish onto your `PATH`, which [Development](dev.md) covers.
 
 ## Write a page
 

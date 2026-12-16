@@ -1,7 +1,7 @@
 ---
 title: CLI
 date: 2026-10-18
-revised: 2026-12-14
+revised: 2026-12-16
 description: The build, serve and clean commands, shell tab completion, diagnostics, and the exit codes a run reports.
 enableSyntaxHighlighting: true
 ---
@@ -174,7 +174,7 @@ the content directory, so it never removes your sources. To clean and build in o
 Gelyn is built on `System.CommandLine`, so shell completions work through `dotnet-suggest`. Follow
 [How to enable tab completion][tab-completion] to set up your shell once. A global install needs nothing
 more: `dotnet-suggest` finds every tool in `~/.dotnet/tools` by itself, so completion works in a new shell as
-soon as `dotnet tool install --global Gelyn` finishes.
+soon as `dotnet tool install --global Gelyn --prerelease` finishes.
 
 An executable anywhere else, such as one installed with `--tool-path` or published from source, has to be
 registered once by its path:

@@ -10,7 +10,7 @@ instead.
 ## Install
 
 ```sh
-dotnet tool install -g gelyn
+dotnet tool install -g gelyn --prerelease
 ```
 
 Installing requires the .NET 10 SDK or later. The tool itself is compiled to a native executable for macOS
