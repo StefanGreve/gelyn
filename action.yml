@@ -1,0 +1,28 @@
+name: Setup Gelyn
+description: Install the Gelyn static site generator from a GitHub Release and add it to the PATH.
+
+branding:
+  icon: book-open
+  color: gray-dark
+
+inputs:
+  version:
+    description: The Gelyn version to install, such as 0.1.0. Defaults to the release the action ref names.
+    required: false
+
+outputs:
+  version:
+    description: The Gelyn version the action installed.
+    value: ${{ steps.setup.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Gelyn
+      id: setup
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_REPOSITORY: ${{ github.action_repository || github.repository }}
+      run: '"$GITHUB_ACTION_PATH/scripts/setup-gelyn.sh"'

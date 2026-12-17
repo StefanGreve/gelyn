@@ -1,0 +1,147 @@
+name: Setup Action
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - action.yml
+      - scripts/setup-gelyn.sh
+      - .github/workflows/setup-gelyn.yml
+  pull_request:
+    branches: [ master ]
+    paths:
+      - action.yml
+      - scripts/setup-gelyn.sh
+      - .github/workflows/setup-gelyn.yml
+  workflow_run:
+    workflows: [ Release ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  latest:
+    name: Find the Latest Release
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      - name: Read the Latest Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName')"
+
+          if [[ -z "$tag" ]]; then
+            echo "::error::$GH_REPO has no published release."
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  install:
+    name: Install (${{ matrix.os }})
+    needs: latest
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm ]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Gelyn
+        id: gelyn
+        uses: ./
+        with:
+          version: ${{ needs.latest.outputs.version }}
+
+      - name: Check the Version on the PATH
+        env:
+          EXPECTED: ${{ steps.gelyn.outputs.version }}
+        run: |
+          actual="$(gelyn --version | tr -d '\r')"
+
+          if [[ "$actual" != "$EXPECTED" ]]; then
+            echo "::error::gelyn --version prints $actual, the action reports $EXPECTED."
+            exit 1
+          fi
+
+      - name: Build the Example Site
+        run: |
+          gelyn build --config ./example/gelyn.json --output artifacts/site
+          test -f artifacts/site/index.html
+
+  refs:
+    name: Resolve Action Refs
+    needs: latest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      # uses: ./ passes no ref, so this job runs the script directly to reach the ref resolution.
+      - name: Resolve Each Form of Ref
+        env:
+          TAG: ${{ needs.latest.outputs.tag }}
+          VERSION: ${{ needs.latest.outputs.version }}
+          ACTION_REPOSITORY: ${{ github.repository }}
+        run: |
+          expect_version() {
+            local output
+            output="$(mktemp)"
+            RUNNER_TEMP="$(mktemp -d)" GITHUB_PATH=/dev/null GITHUB_OUTPUT="$output" ACTION_REF="$1" \
+              scripts/setup-gelyn.sh
+
+            if ! grep -qx "version=$VERSION" "$output"; then
+              echo "::error::$1 resolved to '$(cat "$output")', not version=$VERSION."
+              exit 1
+            fi
+          }
+
+          # The script's error is captured, so it is printed without its ::error:: prefix and raises no annotation.
+          expect_failure() {
+            local log
+
+            if log="$(RUNNER_TEMP="$(mktemp -d)" GITHUB_PATH=/dev/null GITHUB_OUTPUT=/dev/null ACTION_REF="$1" \
+              scripts/setup-gelyn.sh)"; then
+              echo "::error::$1 resolved, although it names no release."
+              exit 1
+            fi
+
+            echo "${log#::error::}"
+
+            if ! grep -qF "$2" <<< "$log"; then
+              echo "::error::$1 failed without the message '$2'."
+              exit 1
+            fi
+          }
+
+          expect_version "$TAG"
+          expect_version "$(git rev-parse "$TAG^{commit}")"
+          expect_failure "$(git rev-list --max-parents=0 HEAD)" "names a commit without a release tag"
+          expect_failure no-such-ref "names no branch or tag"
