@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-12-16
+revised: 2026-12-17
 description: Building from source, make targets, git hooks, theme development, benchmarks, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -371,15 +371,20 @@ Pushing the tag starts `release.yml`, which publishes the packages to nuget.org 
 tag needs a `CHANGELOG.md` section for its version, which becomes the release notes. Pre-releases have a single
 stage, `preview`, as in `v0.1.0-preview.1`. `gh workflow run release.yml` builds without releasing.
 
+The tag also pins the setup action. `action.yml` at the repository root and `scripts/setup-gelyn.sh` make up the
+action, so `uses: StefanGreve/gelyn@v0.1.0` runs the action of that tag, which installs the release binary of the
+same version. `setup-gelyn.yml` tests the action on every hosted platform after each release and whenever one of
+its files changes.
+
 A tagged commit builds as the tag itself. Between tags the commit height is appended, which keeps every build
 uniquely versioned and correctly ordered: three commits past `v0.1.0-preview.1` build as `0.1.0-preview.1.3`,
 and three commits past a stable `v0.1.0` build as `0.1.1-preview.0.3`, because MinVer increments the patch
 number and adds `preview.0` once a tag is no longer a pre-release.
 
 With no reachable tag at all the version falls back to `0.0.0-preview.0` plus the height, which is the one
-failure mode worth knowing. A shallow clone reaches no tag, so the CI checkouts in `dotnet-build.yml` and
-`gelyn-build.yml` set `fetch-depth: 0`; a local clone made with `--depth` reports `0.0.0-preview.0.N` for the
-same reason, and `git fetch --unshallow --tags` restores it.
+failure mode worth knowing. A shallow clone reaches no tag, so the CI checkouts in `dotnet-build.yml`,
+`gelyn-build.yml` and `release.yml` set `fetch-depth: 0`. A local clone made with `--depth` reports
+`0.0.0-preview.0.N` for the same reason, and `git fetch --unshallow --tags` restores it.
 
 `AssemblyVersion` is pinned to `<major>.<minor>.0.0` by the `PatchAssemblyVersion` target in
 `Directory.Build.targets` instead of MinVer's own `<major>.0.0.0`. Before 1.0.0 the minor number carries the
