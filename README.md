@@ -39,6 +39,27 @@ dotnet tool install -g gelyn --prerelease
 Building from source, and linking a local publish onto your `PATH` instead, are covered in
 [Development][docs-dev].
 
+## GitHub Actions
+
+The setup action installs the release binary for the runner's platform and adds it to the `PATH`, so a workflow
+builds the site without installing .NET:
+
+```yaml
+steps:
+  - name: Check out Repository
+    uses: actions/checkout@v7
+
+  - name: Set up Gelyn
+    uses: StefanGreve/gelyn@v0.1.0-preview.2
+
+  - name: Build the Site
+    run: gelyn build
+```
+
+The tag names the release that the action installs. A full commit SHA works as well if that commit carries a
+release tag, and the `version` input overrides the release in both cases. The action runs on Linux, macOS and
+Windows runners, each on X64 and ARM64, and reports the installed version in its `version` output.
+
 ## Features
 
 Besides converting Markdown to HTML, Gelyn ships with the following features out of the box:

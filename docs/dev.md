@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-12-17
+revised: 2026-12-19
 description: Building from source, make targets, git hooks, theme development, benchmarks, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -376,6 +376,12 @@ action, so `uses: StefanGreve/gelyn@v0.1.0` runs the action of that tag, which i
 same version. `setup-gelyn.yml` tests the action on every hosted platform after each release and whenever one of
 its files changes.
 
+Listing a release on [GitHub Marketplace][marketplace-publish] is a manual step. Publishing an action there
+requires two-factor authentication, so `release.yml` can't do it with its token. Once the workflow has published
+the release, edit the release on GitHub, select **Publish this Action to the GitHub Marketplace**, and click
+**Update release**. The first listing also asks the repository owner to accept the GitHub Marketplace Developer
+Agreement and to choose a primary category.
+
 A tagged commit builds as the tag itself. Between tags the commit height is appended, which keeps every build
 uniquely versioned and correctly ordered: three commits past `v0.1.0-preview.1` build as `0.1.0-preview.1.3`,
 and three commits past a stable `v0.1.0` build as `0.1.1-preview.0.3`, because MinVer increments the patch
@@ -418,3 +424,4 @@ the build itself writes `llms.txt` and a Markdown version of every page for agen
 [banned-api]: https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
 [benchmarkdotnet]: https://benchmarkdotnet.org
 [devcontainer-cli]: https://github.com/devcontainers/cli
+[marketplace-publish]: https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace
