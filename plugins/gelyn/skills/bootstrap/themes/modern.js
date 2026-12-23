@@ -56,6 +56,34 @@
     header.append(toggle, panel);
 })();
 
+// Builds the back to top button that modern.css shows below 40rem once the page has scrolled. The glyph follows
+// Feather's `arrow-up` icon (MIT).
+
+(() => {
+    const button = document.createElement("button");
+
+    button.className = "to-top";
+    button.type = "button";
+    button.ariaLabel = "Back to top";
+    button.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+        </svg>`;
+
+    const update = () => button.toggleAttribute("data-visible", scrollY > 0);
+
+    // The scroll follows the sheet's scroll-behavior, smooth unless the reader prefers reduced motion. Focus moves
+    // to the banner because the button hides itself at the top.
+    button.addEventListener("click", () => {
+        scrollTo({ top: 0 });
+        document.querySelector("header a")?.focus({ preventScroll: true });
+    });
+
+    addEventListener("scroll", update, { passive: true });
+    update();
+    document.body.append(button);
+})();
+
 // Gives a diagram the appearance the rest of the sheet already follows. Mermaid resolves none of its own, and
 // gelyn puts the instance on window because its import otherwise stays inside the module in the head.
 

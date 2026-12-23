@@ -271,6 +271,63 @@ header {
     }
 }
 
+/* back to top */
+
+.to-top {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    .to-top {
+        position: fixed;
+        inset-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        inset-inline-end: calc(1.25rem + env(safe-area-inset-right, 0px));
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 1px solid var(--separator);
+        border-radius: 50%;
+        background-color: light-dark(rgba(255, 255, 255, 0.72), rgba(0, 0, 0, 0.72));
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
+        color: var(--label);
+        cursor: pointer;
+        visibility: hidden;
+        opacity: 0;
+
+        & svg {
+            width: 1.125rem;
+            height: 1.125rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        &[data-visible] {
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+
+    header[data-open] ~ .to-top {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .to-top {
+            transition:
+                opacity 220ms ease-out,
+                visibility 220ms;
+        }
+    }
+}
+
 /* table of documents */
 
 main > nav > table {

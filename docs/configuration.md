@@ -1,7 +1,7 @@
 ---
 title: Configuration
 date: 2026-10-15
-revised: 2026-12-14
+revised: 2026-12-19
 description: Every setting gelyn.json accepts, its default, and the order the sources are read in.
 enableSyntaxHighlighting: true
 ---
@@ -313,8 +313,9 @@ markup carries no icons and no classes, so a stylesheet selects a link by its ad
 - `modern` follows the reader's light or dark preference and is ready to use unchanged. It covers the common
   elements, while a citation, a definition list, a figure, the rule above the footnotes, a lettered or roman
   list, and a task list keep the browser's defaults. Its script builds the menu that narrow screens show in
-  place of the navigation and matches Mermaid diagrams to the appearance of the page. Its stylesheet does the
-  same for the code Shiki highlights.
+  place of the navigation, and a button that narrow screens show once the page has scrolled, which scrolls back
+  to the top. It also matches Mermaid diagrams to the appearance of the page. Its stylesheet does the same for
+  the code Shiki highlights.
 
 ```json
 "Theme": "modern"
@@ -335,7 +336,7 @@ A file at the root of your content directory with the name of a theme file repla
 Such a copy is how you preview an edit to a theme under `gelyn serve`, and the warning reminds you to delete it
 afterwards. A copy under another name replaces nothing. The `styles.css` and `theme.js` the bootstrap skill
 writes are such copies, so with `Theme` set to the theme they came from, every page loads that theme twice until
-you delete them. For `modern`, that also builds its menu twice.
+you delete them. For `modern`, that also builds its menu and its back to top button twice.
 
 Gelyn rejects a theme it doesn't bundle before the build starts, with exit code 2, and lists the ones it does:
 
