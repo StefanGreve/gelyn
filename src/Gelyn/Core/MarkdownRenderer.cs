@@ -11,8 +11,9 @@ using Markdig.Extensions.EmphasisExtras;
 using Markdig.Extensions.RelativeFileLinks;
 using Markdig.Extensions.TableOfContents;
 using Markdig.Extensions.Tables;
-using Markdig.Extensions.Yaml;
 using Markdig.Syntax;
+
+using YamlFrontMatterBlock = Markdig.Extensions.Yaml.YamlFrontMatterBlock;
 
 namespace Gelyn.Core;
 
