@@ -75,6 +75,13 @@ Besides converting Markdown to HTML, Gelyn ships with the following features out
 The documentation is published at [stefangreve.github.io/gelyn][docs-site], which Gelyn generates from the
 `docs/` directory of this repository.
 
+## Showcase
+
+Sites that Gelyn builds today:
+
+- [`gelyn`][gelyn-repo]: [stefangreve.github.io/gelyn][docs-site]
+- [`profile`][profile-repo]: [stefangreve.github.io/profile][profile-site]
+
 ## Claude Code plugin
 
 If you use [Claude Code][claude-code], a plugin sets the blog up for you rather than leaving you with an
@@ -131,6 +138,9 @@ the configuration enables these features.
 [docs-comments]: https://stefangreve.github.io/gelyn/shell.html#comments
 [docs-serve]: https://stefangreve.github.io/gelyn/cli.html#serve
 [docs-site]: https://stefangreve.github.io/gelyn/
+[gelyn-repo]: https://github.com/StefanGreve/gelyn
+[profile-repo]: https://github.com/StefanGreve/profile
+[profile-site]: https://stefangreve.github.io/profile/
 [dotnet-badge]: https://img.shields.io/badge/.NET-11.0-512BD4
 [dotnet-download]: https://dotnet.microsoft.com/en-us/download/dotnet/11.0
 [license-badge]: https://img.shields.io/github/license/StefanGreve/gelyn?color=green
