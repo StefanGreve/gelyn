@@ -77,6 +77,8 @@ internal sealed class ServeCommand : Command
 
                 using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
+                Task watching = session.Watcher.WatchAsync(lifetime.Token);
+
                 Task serving = session.Server.ServeAsync(
                     outputDirectory,
                     UrlUtils.ResolveBasePath(site.BaseUrl),
@@ -84,8 +86,6 @@ internal sealed class ServeCommand : Command
                     parseResult.GetValue(launchBrowser),
                     parseResult.GetValue(refresh),
                     lifetime.Token);
-
-                Task watching = session.Watcher.WatchAsync(lifetime.Token);
 
                 // A faulted rebuild loop has to end the serving too, so both are canceled as soon as either side finishes.
                 await Task.WhenAny(serving, watching).ConfigureAwait(false);
