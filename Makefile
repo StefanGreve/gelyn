@@ -48,7 +48,7 @@ endif
 # Gelyn.csproj targets. The quotes keep the shell from expanding $(PLATFORM) before make does.
 RID ?= $(PLATFORM)-$(ARCHITECTURE)
 
-GELYN = $(MAIN_PROJECT)/bin/Release/net10.0/$(RID)/publish/$(BINARY)
+GELYN = $(MAIN_PROJECT)/bin/Release/net11.0/$(RID)/publish/$(BINARY)
 
 ifeq ($(PLATFORM),win)
 GELYN := $(subst /,\,$(GELYN))

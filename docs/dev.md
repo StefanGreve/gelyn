@@ -1,7 +1,7 @@
 ---
 title: Development
 date: 2026-10-20
-revised: 2026-12-19
+revised: 2026-12-23
 description: Building from source, make targets, git hooks, theme development, benchmarks, the SDK pin, versioning, and deployment.
 enableSyntaxHighlighting: true
 ---
@@ -136,7 +136,7 @@ To use the tool locally, publish it and link the resulting binary onto your `PAT
 
 ```sh
 dotnet publish src/Gelyn -r osx-arm64
-ln -sf "$PWD/src/Gelyn/bin/Release/net10.0/osx-arm64/publish/gelyn" ~/.local/bin/gelyn
+ln -sf "$PWD/src/Gelyn/bin/Release/net11.0/osx-arm64/publish/gelyn" ~/.local/bin/gelyn
 ```
 
 `PublishAot` makes that a standalone executable, so the link is made once and every later `dotnet publish`
@@ -331,7 +331,7 @@ container created before the bump keeps the old SDK, and every `dotnet` command 
 On macOS, `scripts/install-dotnet-sdk-macos.sh` installs a pinned SDK and removes the one it replaces:
 
 ```sh
-scripts/install-dotnet-sdk-macos.sh --install-version=10.0.403 --remove-version=10.0.401
+scripts/install-dotnet-sdk-macos.sh --install-version=11.0.101 --remove-version=10.0.405
 ```
 
 It downloads the [official `.pkg`][dotnet-download] for that version, verifies that Microsoft signed it,
@@ -348,8 +348,8 @@ version from `global.json`, and pass `--dry-run` to print every step without run
 On Windows, `winget` installs and removes one exact SDK version, so the script has no counterpart there:
 
 ```powershell
-winget install -e --id Microsoft.DotNet.SDK.10 -v "10.0.403"
-winget uninstall -e --id Microsoft.DotNet.SDK.10 -v "10.0.401"
+winget install -e --id Microsoft.DotNet.SDK.11 -v "11.0.101"
+winget uninstall -e --id Microsoft.DotNet.SDK.10 -v "10.0.405"
 ```
 
 Without `-v`, [`winget uninstall`][winget-uninstall] removes "the highest versioned application", which is the

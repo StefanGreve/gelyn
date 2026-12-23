@@ -31,12 +31,12 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [--install-version=<sdk>] [--remove-version=<sdk>] [--dry-run]
 
-  -iv, --install-version=<sdk>   SDK to install, such as 10.0.403. Defaults to sdk.version in global.json.
-  -rv, --remove-version=<sdk>    SDK to delete once the install is verified, such as 10.0.401.
+  -iv, --install-version=<sdk>   SDK to install, such as 11.0.101. Defaults to sdk.version in global.json.
+  -rv, --remove-version=<sdk>    SDK to delete once the install is verified, such as 10.0.405.
   -n,  --dry-run                 Report each step and change nothing.
   -h,  --help                    Show this message.
 
-A value attaches with = or follows as the next argument: -iv=10.0.403, --install-version 10.0.403.
+A value attaches with = or follows as the next argument: -iv=11.0.101, --install-version 11.0.101.
 EOF
 }
 

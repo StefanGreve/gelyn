@@ -7,14 +7,14 @@
       "commands": [
         "dotnet-suggest"
       ],
-      "rollForward": false
+      "rollForward": true
     },
     "husky": {
       "version": "0.9.1",
       "commands": [
         "husky"
       ],
-      "rollForward": false
+      "rollForward": true
     },
     "dotnet-reportgenerator-globaltool": {
       "version": "5.6.0",
