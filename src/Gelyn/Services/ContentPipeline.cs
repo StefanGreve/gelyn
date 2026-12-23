@@ -212,7 +212,7 @@ internal sealed class ContentPipeline
 
         // Every name this directory publishes, keyed without regard to case, so that a pair a file system ignoring
         // case would merge into one path is caught on every platform.
-        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> names = [with(StringComparer.OrdinalIgnoreCase)];
 
         foreach (SourceFile file in files)
         {

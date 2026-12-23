@@ -190,12 +190,12 @@ internal sealed class SiteBuilder
     private PublishedTree CollectPublishedTree(IReadOnlyList<ContentItem> items, List<GeneratedDocument> composed)
     {
         IPath path = this._fileSystem.Path;
-        var files = new HashSet<string>(items.Count + composed.Count, StringComparer.Ordinal);
-        var known = new HashSet<string>(StringComparer.Ordinal) { string.Empty };
+        HashSet<string> files = [with(items.Count + composed.Count, StringComparer.Ordinal)];
+        HashSet<string> known = [with(StringComparer.Ordinal), string.Empty];
         List<string> directories = [string.Empty];
 
         // Case-insensitive, since a disk that ignores case would let a copy overwrite a generated document.
-        var claimed = new Dictionary<string, ContentItem>(items.Count, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, ContentItem> claimed = [with(items.Count, StringComparer.OrdinalIgnoreCase)];
 
         foreach (ContentItem item in items)
         {
@@ -237,7 +237,7 @@ internal sealed class SiteBuilder
     private void CreateMissingDirectories(PublishedTree tree, HashSet<string> missing, string outputDirectory)
     {
         IPath path = this._fileSystem.Path;
-        var parents = new HashSet<string>(StringComparer.Ordinal);
+        HashSet<string> parents = [with(StringComparer.Ordinal)];
 
         foreach (string relativePath in missing)
             if (path.GetDirectoryName(relativePath) is string parent)

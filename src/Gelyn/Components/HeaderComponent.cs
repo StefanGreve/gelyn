@@ -30,7 +30,7 @@ internal static class HeaderComponent
         ArgumentNullException.ThrowIfNull(navigation);
 
         using var html = new PageBuffer();
-        var offsets = new Dictionary<string, int>(navigation.Count, StringComparer.Ordinal);
+        Dictionary<string, int> offsets = [with(navigation.Count, StringComparer.Ordinal)];
 
         html.Append("<header><nav><ul>"u8);
 

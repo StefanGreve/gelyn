@@ -82,7 +82,7 @@ internal static class LlmsTxt
     private static List<(string Directory, List<ContentPage> Pages)> CollectSections(IReadOnlyList<ContentPage> pages)
     {
         List<(string Directory, List<ContentPage> Pages)> sections = [];
-        var positions = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> positions = [with(StringComparer.Ordinal)];
 
         foreach (ContentPage page in pages)
         {

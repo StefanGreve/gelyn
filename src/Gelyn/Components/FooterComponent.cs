@@ -50,7 +50,7 @@ internal static class FooterComponent
 
     private static void AppendLinks(this PageBuffer footer, SiteOptions options, DocumentCatalog documents)
     {
-        var links = new List<(string Label, string Href)>(options.FooterLinks.Count + 3);
+        List<(string Label, string Href)> links = [with(options.FooterLinks.Count + 3)];
 
         foreach (FooterLink link in options.FooterLinks)
         {

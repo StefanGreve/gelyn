@@ -223,7 +223,7 @@ internal sealed class SiteWatcher
                 arrived.Add(path);
 
             List<string> changed = [];
-            var considered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> considered = [with(StringComparer.OrdinalIgnoreCase)];
 
             foreach (string path in arrived)
             {
