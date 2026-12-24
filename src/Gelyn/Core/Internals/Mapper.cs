@@ -28,6 +28,7 @@ internal static class Mapper
             Href = item.Href,
             Title = document.FrontMatter?.Title ?? item.FallbackTitle,
             Description = document.FrontMatter?.Description,
+            Language = document.FrontMatter?.Language,
             Date = document.FrontMatter?.Date,
             Revised = document.FrontMatter?.Revised ?? document.FrontMatter?.Date,
             EnableMathRendering = document.FrontMatter?.EnableMathRendering ?? false,

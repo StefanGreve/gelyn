@@ -32,7 +32,12 @@ internal static class PageLayout
         ArgumentNullException.ThrowIfNull(buffer);
 
         buffer.Append("<!DOCTYPE html>\n<html lang=\""u8);
-        buffer.Append(context.Language.Span);
+
+        if (page.Language is string language)
+            buffer.Append(language);
+        else
+            buffer.Append(context.Language.Span);
+
         buffer.Append("\">\n<head>"u8);
         HeadComponent.Render(context, page, buffer);
         buffer.Append("</head>\n<body>"u8);

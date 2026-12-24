@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 using Gelyn.Core.Internals;
 using Gelyn.Exceptions;
@@ -9,7 +10,7 @@ namespace Gelyn.Core.Yaml;
 /// <summary>
 ///     Reads a front matter block.
 /// </summary>
-internal static class FrontMatterParser
+internal static partial class FrontMatterParser
 {
     // Indexed by FrontMatterKey.
     private static readonly string[] KeyNames =
@@ -19,6 +20,7 @@ internal static class FrontMatterParser
         "date",
         "revised",
         "description",
+        "language",
         "enableMathRendering",
         "enableDiagramRendering",
         "enableSyntaxHighlighting",
@@ -92,6 +94,7 @@ internal static class FrontMatterParser
         "date" => FrontMatterKey.Date,
         "revised" => FrontMatterKey.Revised,
         "description" => FrontMatterKey.Description,
+        "language" => FrontMatterKey.Language,
         "enableMathRendering" => FrontMatterKey.EnableMathRendering,
         "enableDiagramRendering" => FrontMatterKey.EnableDiagramRendering,
         "enableSyntaxHighlighting" => FrontMatterKey.EnableSyntaxHighlighting,
@@ -122,6 +125,9 @@ internal static class FrontMatterParser
                 break;
             case FrontMatterKey.Description:
                 frontMatter.Description = ReadText(ref parser, name, ref invalid);
+                break;
+            case FrontMatterKey.Language:
+                frontMatter.Language = ReadLanguage(ref parser, name, ref invalid);
                 break;
             case FrontMatterKey.EnableMathRendering:
                 frontMatter.EnableMathRendering = ReadBoolean(ref parser, name, ref invalid);
@@ -155,6 +161,24 @@ internal static class FrontMatterParser
                 return parser.Text.ToString();
             case YamlNodeKind.Sequence:
                 RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.ListAsText);
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    private static string? ReadLanguage(ref LeanYamlParser parser, string name, ref List<InvalidValue>? invalid)
+    {
+        switch (parser.ReadValue())
+        {
+            case YamlNodeKind.Scalar:
+                if (LanguageTagRegex().IsMatch(parser.Text))
+                    return parser.Text.ToString();
+
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.DescribeLanguage(parser.Text));
+                return null;
+            case YamlNodeKind.Sequence:
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.ListAsLanguage);
                 return null;
             default:
                 return null;
@@ -219,6 +243,9 @@ internal static class FrontMatterParser
 
         return entries;
     }
+
+    [GeneratedRegex(ValidationPatterns.LanguageTag)]
+    private static partial Regex LanguageTagRegex();
 
     #endregion
 }

@@ -33,6 +33,12 @@ internal sealed record FrontMatter
     public string? Description { get; set; }
 
     /// <summary>
+    ///     The language of the page as a BCP 47 tag, or <see langword="null"/> when the block omits it or
+    ///     declares no such tag.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>
     ///     Indicates whether the page loads a math renderer, or <see langword="null"/> when the block omits it.
     /// </summary>
     public bool? EnableMathRendering { get; set; }

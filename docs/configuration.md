@@ -1,7 +1,7 @@
 ---
 title: Configuration
 date: 2026-10-15
-revised: 2026-12-19
+revised: 2026-12-24
 description: Every setting gelyn.json accepts, its default, and the order the sources are read in.
 enableSyntaxHighlighting: true
 ---
@@ -42,7 +42,7 @@ otherwise ignore in silence.
 | Setting            | Default   | Description                                                                                             |
 | ------------------ | --------- | ------------------------------------------------------------------------------------------------------- |
 | `Title`            | `Gelyn`   | Names your site. The header links it to the landing page, and every browser tab names it.               |
-| `Language`         | `en`      | Sets the `lang` attribute of every document, as a BCP 47 tag such as `en` or `de-DE`.                   |
+| `Language`         | `en`      | Sets the `lang` attribute of a page that declares none, as a BCP 47 tag such as `en` or `de-DE`.        |
 | `Author`           | unset     | Fills the `author` meta tag and names the author of the feed. While unset, Gelyn omits the tag.         |
 | `Description`      | unset     | Fills the `description` meta tag of a page whose front matter declares none, and the feed's subtitle.   |
 | `BaseUrl`          | unset     | Sets the absolute URL your site is served from. See [Base URL](#base-url).                              |

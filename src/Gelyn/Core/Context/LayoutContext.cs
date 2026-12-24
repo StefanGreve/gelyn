@@ -56,7 +56,8 @@ internal sealed class LayoutContext
     public Footer Footer { get; }
 
     /// <summary>
-    ///     The language of the site, encoded for the attribute of the root element, as UTF-8.
+    ///     The language of the site, encoded for the attribute of the root element, as UTF-8. A page that
+    ///     declares a language of its own is written with that one instead.
     /// </summary>
     public ReadOnlyMemory<byte> Language { get; }
 

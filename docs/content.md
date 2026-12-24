@@ -91,6 +91,7 @@ scripts: [assets/about.js]
 | `date`                     | Publishes the page and dates it in a table of documents. See [Dates](#dates).               |
 | `revised`                  | Dates the footer and the `revised` meta tag. See [Dates](#dates).                           |
 | `description`              | Fills the `description` meta tag, in place of the one configured for your site.             |
+| `language`                 | Sets the `lang` attribute of this page alone, in place of the `Language` of your site.      |
 | `enableMathRendering`      | Loads KaTeX on this page alone. See [Mathematics](markdown.md#mathematics).                 |
 | `enableDiagramRendering`   | Loads Mermaid on this page alone. See [Diagrams](markdown.md#diagrams).                     |
 | `enableSyntaxHighlighting` | Loads Shiki on this page alone. See [Syntax highlighting](markdown.md#syntax-highlighting). |
@@ -127,8 +128,9 @@ table spells them, so `Title:` is an unknown key too, unlike a setting in `gelyn
 matches without regard to case.
 
 A value that its key can't take produces a warning as well, and Gelyn writes the page as though the key were
-absent. That covers a `date` or a `revised` that isn't written as `YYYY-MM-DD`, a key such as `enableFeed` set to
-anything but `true` or `false`, and a single path where `stylesheets` or `scripts` expects a list:
+absent. That covers a `date` or a `revised` that isn't written as `YYYY-MM-DD`, a `language` that isn't a BCP 47
+tag, a key such as `enableFeed` set to anything but `true` or `false`, and a single path where `stylesheets` or
+`scripts` expects a list:
 
 ```text
 20:15:42.118 warn: Gelyn.Services.SiteBuilder[1015] Ignored the value of date on line 3 of /site/content/about.md, because 'Sep 14, 2026' is not a date written as yyyy-MM-dd

@@ -23,6 +23,11 @@ internal static class RejectionReasons
     internal const string ListAsBoolean = "a list is not true or false";
 
     /// <summary>
+    ///     A list is declared where a language tag is expected.
+    /// </summary>
+    internal const string ListAsLanguage = "a list is not a BCP 47 language tag";
+
+    /// <summary>
     ///     Describes text that is no date.
     /// </summary>
     /// <param name="text">
@@ -43,6 +48,18 @@ internal static class RejectionReasons
     ///     The reason, which quotes the text.
     /// </returns>
     internal static string DescribeBoolean(ReadOnlySpan<char> text) => $"'{text}' is not true or false";
+
+    /// <summary>
+    ///     Describes text that is no language tag.
+    /// </summary>
+    /// <param name="text">
+    ///     The text that is declared.
+    /// </param>
+    /// <returns>
+    ///     The reason, which quotes the text.
+    /// </returns>
+    internal static string DescribeLanguage(ReadOnlySpan<char> text) =>
+        $"'{text}' is not a BCP 47 language tag, such as 'en' or 'de-DE'";
 
     /// <summary>
     ///     Describes text that is declared where a list is expected.

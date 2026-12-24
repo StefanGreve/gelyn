@@ -22,7 +22,7 @@ public class FrontMatterParserTests
     #region Parse Tests
 
     /// <summary>
-    ///     Verifies that each of the eleven keys reaches the member meant for it.
+    ///     Verifies that each of the twelve keys reaches the member meant for it.
     /// </summary>
     [Test]
     public async Task Parse_Test_EveryKey_ReachesItsMember()
@@ -34,6 +34,7 @@ public class FrontMatterParserTests
             date: 2026-09-13
             revised: 2026-10-08
             description: Notes about software
+            language: de-DE
             enableMathRendering: true
             enableDiagramRendering: false
             enableSyntaxHighlighting: True
@@ -56,6 +57,7 @@ public class FrontMatterParserTests
             await Assert.That(result?.Date).IsEqualTo(new DateOnly(2026, 9, 13));
             await Assert.That(result?.Revised).IsEqualTo(new DateOnly(2026, 10, 8));
             await Assert.That(result?.Description).IsEqualTo("Notes about software");
+            await Assert.That(result?.Language).IsEqualTo("de-DE");
             await Assert.That(result?.EnableMathRendering).IsTrue();
             await Assert.That(result?.EnableDiagramRendering).IsFalse();
             await Assert.That(result?.EnableSyntaxHighlighting).IsTrue();
@@ -357,6 +359,11 @@ public class FrontMatterParserTests
     [Arguments("enableFeed: \"\"", "enableFeed", 2, "'' is not true or false")]
     [Arguments("enableFeed: [true]", "enableFeed", 2, "a list is not true or false")]
     [Arguments("enableComments:\n  - true", "enableComments", 3, "a list is not true or false")]
+    [Arguments("language: de_DE", "language", 2, "'de_DE' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
+    [Arguments("language: \"\"", "language", 2, "'' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
+    [Arguments("language: 1de", "language", 2, "'1de' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
+    [Arguments("language: \"de\\\"x\"", "language", 2, "'de\"x' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
+    [Arguments("language: [de, en]", "language", 2, "a list is not a BCP 47 language tag")]
     [Arguments("title: [a, b]", "title", 2, "a list is not text")]
     [Arguments("title:\n  - a", "title", 3, "a list is not text")]
     [Arguments("stylesheets: a.css", "stylesheets", 2, "'a.css' is not a list")]

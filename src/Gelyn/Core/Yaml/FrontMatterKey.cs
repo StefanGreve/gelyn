@@ -33,6 +33,11 @@ internal enum FrontMatterKey
     Description,
 
     /// <summary>
+    ///     The key <c>language</c>.
+    /// </summary>
+    Language,
+
+    /// <summary>
     ///     The key <c>enableMathRendering</c>.
     /// </summary>
     EnableMathRendering,

@@ -3175,6 +3175,52 @@ public partial class SiteBuilderTests
     }
 
     /// <summary>
+    ///     Verifies that a page that declares a language of its own is written with that one, while its sibling
+    ///     keeps the configured language.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_DeclaredLanguage_OverridesTheConfiguredOne()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .WriteFile("index.md", "# Home")
+            .WriteFile("hallo.md", string.Join('\n', "---", "title: Hallo", "language: de-DE", "---", "Hallo"));
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(ReadPage(fixture, "hallo.html")).Contains("""<html lang="de-DE">""");
+            await Assert.That(ReadPage(fixture, "index.html")).Contains("""<html lang="en">""");
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a page whose language is not a BCP 47 tag is written with the configured language, and
+    ///     that the value is reported.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_InvalidLanguage_FallsBackToTheConfiguredOne()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .WriteFile("index.md", string.Join('\n', "---", "language: \"de\\\" onload=\\\"x\"", "---", "Home"));
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(ReadPage(fixture, "index.html")).Contains("""<html lang="en">""");
+            await Assert.That(Reported(fixture, EventIds.FRONT_MATTER_VALUE_IGNORED).GetStructuredStateValue("Key"))
+                .IsEqualTo("language");
+        }
+    }
+
+    /// <summary>
     ///     Verifies that markup characters in a navigation title and in the description reach the page as
     ///     text, so that a title such as <c>Q&amp;A</c> neither breaks the banner nor injects an element.
     /// </summary>

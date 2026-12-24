@@ -25,7 +25,7 @@ internal sealed class SiteOptions
 
     /// <summary>
     ///     The language of the generated pages, written to the <c>lang</c> attribute of every document as a
-    ///     BCP 47 tag.
+    ///     BCP 47 tag, unless the front matter of a page declares a language of its own.
     /// </summary>
     /// <example>
     ///     en

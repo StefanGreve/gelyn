@@ -41,6 +41,13 @@ internal sealed record ContentPage
     public required string? Description { get; init; }
 
     /// <summary>
+    ///     The language declared in the front matter as a BCP 47 tag, or <see langword="null"/> to fall back to
+    ///     the language configured for the site.
+    /// </summary>
+    /// <seealso cref="Options.SiteOptions.Language"/>
+    public string? Language { get; init; }
+
+    /// <summary>
     ///     The publication date declared in the front matter, or <see langword="null"/> when it declares none.
     ///     A page declaring none is a draft, so this is what admits the page to a listing.
     /// </summary>
