@@ -15,6 +15,7 @@
 [![Documentation][docs-badge]][docs-site]
 [![Release][release-badge]][release-workflow]
 [![NuGet][nuget-badge]][nuget-package]
+[![Downloads][downloads-badge]][nuget-package]
 [![.NET][dotnet-badge]][dotnet-download]
 [![Platform][platform-badge]][known-rids]
 [![License][license-badge]][license]
@@ -28,7 +29,7 @@ more control over the generated output and don't shy away from meddling with web
 recommend using [11ty][11ty] instead.
 
 > [!WARNING]
-> This project is a work in progress. Things can break and change at any time. Use at your own risk.
+> This project is a work in progress. Parts of it can still change without notice, so use it with that in mind.
 
 ## Installation
 
@@ -126,6 +127,7 @@ the configuration enables these features.
 [release-workflow]: https://github.com/StefanGreve/gelyn/actions/workflows/release.yml
 [nuget-badge]: https://img.shields.io/nuget/v/Gelyn
 [nuget-package]: https://www.nuget.org/packages/Gelyn
+[downloads-badge]: https://img.shields.io/nuget/dt/Gelyn
 [docs-dev]: https://stefangreve.github.io/gelyn/dev.html
 [docs-markdown]: https://stefangreve.github.io/gelyn/markdown.html#extensions
 [docs-math]: https://stefangreve.github.io/gelyn/markdown.html#mathematics
