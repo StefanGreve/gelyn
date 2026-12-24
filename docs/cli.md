@@ -1,7 +1,7 @@
 ---
 title: CLI
 date: 2026-10-18
-revised: 2026-12-16
+revised: 2026-12-24
 description: The build, serve and clean commands, shell tab completion, diagnostics, and the exit codes a run reports.
 enableSyntaxHighlighting: true
 ---
@@ -237,6 +237,17 @@ the error that stops a failed run:
 ```sh
 gelyn build --quiet                 # warnings and errors only
 gelyn build --quiet --verbosity none # nothing but the exit code, unless the build fails
+```
+
+Gelyn colors its output on a terminal that renders escape sequences. There, `NO_COLOR` with any non-empty value
+or `TERM=dumb` switches the colors off. A file or a pipe receives plain text. `FORCE_COLOR` with any non-empty
+value switches the colors on for both streams, a file or a pipe included. It outranks the other two variables, as
+it does in the .NET console, so a run with both `FORCE_COLOR` and `NO_COLOR` set prints colors:
+
+```sh
+FORCE_COLOR=1 gelyn build | less -R  # colors survive the pipe
+NO_COLOR=1 gelyn build               # plain text on a terminal
+FORCE_COLOR=1 NO_COLOR=1 gelyn build # colors, because FORCE_COLOR wins
 ```
 
 `gelyn --info` prints build, platform and configuration information to paste into a bug report. It runs even

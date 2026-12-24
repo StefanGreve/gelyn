@@ -8,7 +8,8 @@ namespace Gelyn.Core.Internals.Terminal;
 ///     Represents one standard stream of the process, with whether it is a terminal and whether it colors.
 /// </summary>
 /// <remarks>
-///     Unless plain text is requested, a stream that is a terminal and renders escape sequences gets colors.
+///     Unless plain text is requested, a stream that is a terminal and renders escape sequences gets colors. A
+///     request for colors gives them to every stream, a file or a pipe included.
 /// </remarks>
 internal sealed class ConsoleStream
 {
@@ -82,6 +83,10 @@ internal sealed class ConsoleStream
     /// <param name="rendersSequences">
     ///     Indicates whether the terminal renders escape sequences.
     /// </param>
+    /// <param name="forceColor">
+    ///     The value of <c>FORCE_COLOR</c>. Any value but the empty string switches colors on, <c>0</c> included,
+    ///     and outranks every other input, as it does in the runtime's own console.
+    /// </param>
     /// <param name="noColor">
     ///     The value of <c>NO_COLOR</c>. Any value but the empty string switches colors off, <c>0</c> included.
     /// </param>
@@ -91,9 +96,20 @@ internal sealed class ConsoleStream
     /// <returns>
     ///     <see langword="true"/> when the stream colors, <see langword="false"/> otherwise.
     /// </returns>
+    /// <seealso href="https://force-color.org/">FORCE_COLOR</seealso>
     /// <seealso href="https://no-color.org/">NO_COLOR</seealso>
-    internal static bool SupportsColors(bool isTerminal, bool rendersSequences, string? noColor, string? term) =>
-        isTerminal && rendersSequences && string.IsNullOrEmpty(noColor) && !string.Equals(term, "dumb", StringComparison.Ordinal);
+    internal static bool SupportsColors(
+        bool isTerminal,
+        bool rendersSequences,
+        string? forceColor,
+        string? noColor,
+        string? term)
+    {
+        if (!string.IsNullOrEmpty(forceColor)) return true;
+        if (!isTerminal || !rendersSequences) return false;
+
+        return string.IsNullOrEmpty(noColor) && !string.Equals(term, "dumb", StringComparison.Ordinal);
+    }
 
     /// <summary>
     ///     Wraps a text in escape sequences when the stream colors, and returns it as given otherwise.
@@ -125,7 +141,12 @@ internal sealed class ConsoleStream
     {
         bool isTerminal = !redirected;
         bool rendersSequences = isTerminal && (!OperatingSystem.IsWindows() || TryEnableVirtualTerminal(error));
-        bool useColors = SupportsColors(isTerminal, rendersSequences, Environment.GetEnvironmentVariable("NO_COLOR"), Environment.GetEnvironmentVariable("TERM"));
+        bool useColors = SupportsColors(
+            isTerminal,
+            rendersSequences,
+            Environment.GetEnvironmentVariable("FORCE_COLOR"),
+            Environment.GetEnvironmentVariable("NO_COLOR"),
+            Environment.GetEnvironmentVariable("TERM"));
 
         return new ConsoleStream(writer, isTerminal, useColors);
     }
