@@ -1,7 +1,7 @@
 ---
 title: Recipes
 date: 2026-12-13
-revised: 2026-12-14
+revised: 2026-12-24
 description: Step-by-step answers to common tasks, such as serving KaTeX and Mermaid from your own site.
 enableSyntaxHighlighting: true
 ---
@@ -10,7 +10,7 @@ enableSyntaxHighlighting: true
 
 [TOC]
 
-Each recipe solves one task with the mechanisms that [Page shell](shell.md) describes. These matter here:
+Most recipes solve one task with the mechanisms that [Page shell](shell.md) describes. These matter here:
 
 - **Placement.** A `.css` or `.js` file in the content tree is linked from every page in its directory and below,
   outermost directory first and in [ordinal name order](content.md#navigation) within a directory.
@@ -190,3 +190,33 @@ library it needs. Fix the order in one of these ways:
 - Put the library one directory up, where placement reaches it first.
 - Move both into a directory without pages, and declare them in the order they need to run, as
   [Serve KaTeX from your own site](#serve-katex-from-your-own-site) does.
+
+## Minify stylesheets and scripts in GitHub Actions
+
+Gelyn publishes your stylesheets and scripts as you wrote them, and the files of a theme as they ship. To serve
+them minified, minify the output directory in the workflow that deploys it, after the build and before the upload.
+The Pages workflows of [this site](https://github.com/StefanGreve/gelyn/blob/master/.github/workflows/gelyn-build.yml)
+and of the [profile site](https://github.com/StefanGreve/profile/blob/master/.github/workflows/docs.yml) do it with
+esbuild:
+
+```yaml
+- name: Build the Site
+  run: gelyn build
+
+- name: Minify the Stylesheets and Scripts
+  run: |
+    npx --yes esbuild@0.28.2 \
+      --minify \
+      --allow-overwrite \
+      --outbase=_site \
+      --outdir=_site \
+      $(find _site -type f \( -name '*.css' -o -name '*.js' \))
+```
+
+`--outbase` and `--outdir` at the output directory write each file back to the path it was read from, and
+`--allow-overwrite` lets esbuild replace it. Use your `OutputDirectory` in place of `_site`, and keep the version
+pinned, so that a new release of esbuild can't change what you publish without notice. GitHub's hosted runners
+come with Node.js, so `npx` needs no setup step. The step runs in the workflow alone, which leaves the files in
+your content directory readable, and `gelyn serve` serves them as they are.
+
+If you use Claude Code, `/gelyn:github-actions` writes a complete Pages workflow that runs this step.

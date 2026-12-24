@@ -1,7 +1,7 @@
 ---
 title: Getting started
 date: 2026-10-25
-revised: 2026-12-16
+revised: 2026-12-24
 description: A static site generator that turns a folder of Markdown into a website.
 enableSyntaxHighlighting: true
 ---
@@ -41,7 +41,8 @@ writing anything. Everything else is optional: put `about.md` beside it and the 
 
 > [!TIP]
 > If you use Claude Code, the plugin described in the [repository][repository] writes the configuration and
-> a starter tree for you. Invoke it with `/gelyn:bootstrap`.
+> a starter tree for you. Invoke it with `/gelyn:bootstrap`, and later with `/gelyn:github-actions` for a
+> workflow that deploys the site to GitHub Pages.
 
 ## Configure it
 

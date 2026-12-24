@@ -88,7 +88,7 @@ library has to sit in the tree.
 ## 6. Build
 
 Run `gelyn build` and report the output directory. Add `_site/` to `.gitignore` when the directory is a git
-repository.
+repository. To publish the blog on GitHub Pages, offer `/gelyn:github-actions`, which writes the workflow.
 
 ## Reference
 
@@ -103,7 +103,7 @@ Read these before answering a question about a key or a syntax, and do not subst
 - [`shell.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/shell.md) - the document shell,
   stylesheets, scripts, favicon, comments
 - [`recipes.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/recipes.md) - serving KaTeX
-  and Mermaid without a CDN, dark diagrams, highlighted code colors, script order
+  and Mermaid without a CDN, dark diagrams, highlighted code colors, script order, minifying in GitHub Actions
 - [`cli.md`](https://raw.githubusercontent.com/StefanGreve/gelyn/master/docs/cli.md) - commands, flags, exit
   codes
 

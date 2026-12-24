@@ -99,6 +99,12 @@ Ask Claude to set up a blog, or invoke the skill directly:
 /gelyn:bootstrap
 ```
 
+To deploy the blog to GitHub Pages, ask Claude for a workflow, or invoke the second skill:
+
+```sh
+/gelyn:github-actions
+```
+
 ## Code signing policy
 
 Gelyn has applied for free code signing provided by [SignPath.io][signpath-io], certificate by

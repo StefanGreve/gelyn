@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "gelyn",
-  "version": "0.1.0",
-  "description": "Companion skill for authoring and configuring a gelyn blog",
+  "version": "0.2.0",
+  "description": "Companion skills for authoring, configuring and deploying a gelyn blog",
   "author": {
     "name": "Stefan Greve",
     "email": "stefan.ohlsen.greve@gmail.com"
@@ -14,6 +14,7 @@
     "gelyn",
     "static-site-generator",
     "markdown",
-    "scaffolding"
+    "scaffolding",
+    "github-pages"
   ]
 }
