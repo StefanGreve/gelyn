@@ -158,9 +158,25 @@ header {
 
             & > ul {
                 justify-content: center;
+                padding-inline: 2.875rem;
 
-                & > li:not(:first-child) {
+                & > li {
+                    min-width: 0;
+
+                    & > a {
+                        display: block;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+                }
+
+                & > li:not(:has(> a[aria-current="page"])) {
                     display: none;
+                }
+
+                &:not(:has(a[aria-current="page"])) > li:first-child {
+                    display: block;
                 }
 
                 & > li:first-child {

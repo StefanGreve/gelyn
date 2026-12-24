@@ -1,6 +1,6 @@
 // Builds the mobile banner that modern.css styles below 40rem: a menu button, and a sheet carrying copies of
-// every navigation entry but the first. The class names here are the contract that stylesheet styles, so
-// neither file does anything on its own. The two glyphs follow Feather's `menu` and `x` icons (MIT).
+// every navigation entry. The class names here are the contract that stylesheet styles, so neither file does
+// anything on its own. The two glyphs follow Feather's `menu` and `x` icons (MIT).
 
 (() => {
     const header = document.querySelector("header");
@@ -18,7 +18,7 @@
 
     // The same list serves as the banner above the breakpoint, so these are copies and the originals stay in
     // place. Whichever set does not apply is display: none, which also takes it out of the accessibility tree.
-    for (const item of [...list.children].slice(1)) {
+    for (const item of list.children) {
         items.append(item.cloneNode(true));
     }
 
@@ -73,10 +73,12 @@
     const update = () => button.toggleAttribute("data-visible", scrollY > 0);
 
     // The scroll follows the sheet's scroll-behavior, smooth unless the reader prefers reduced motion. Focus moves
-    // to the banner because the button hides itself at the top.
+    // to the banner entry still shown below 40rem because the button hides itself at the top.
     button.addEventListener("click", () => {
         scrollTo({ top: 0 });
-        document.querySelector("header a")?.focus({ preventScroll: true });
+        [...document.querySelectorAll("header > nav a")]
+            .find((link) => link.checkVisibility())
+            ?.focus({ preventScroll: true });
     });
 
     addEventListener("scroll", update, { passive: true });
