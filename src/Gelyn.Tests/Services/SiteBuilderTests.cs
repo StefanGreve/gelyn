@@ -3103,6 +3103,58 @@ public partial class SiteBuilderTests
 
     #endregion // Invalid Value Tests
 
+    #region Invalid UTF-8 Tests
+
+    /// <summary>
+    ///     Verifies that a source with invalid UTF-8 on two lines is reported once, at the line of the first, and
+    ///     that its page is still written with U+FFFD in place of the bytes.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_InvalidUtf8_IsReportedOnceAndThePageIsWritten()
+    {
+        // Arrange
+        byte[] bytes = [.. "---\ntitle: About\n---\n\nAbout "u8, 0xFF, .. "\n\nMore "u8, 0xFE];
+
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .Write("index.md", "Home")
+            .WriteBytes("about.md", bytes);
+
+        string source = Path.Combine(fixture.ContentRoot, "about.md");
+
+        // Act
+        BuildReport report = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        FakeLogRecord warning = Reported(fixture, EventIds.INVALID_UTF8_REPLACED);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(warning.Level).IsEqualTo(LogLevel.Warning);
+            await Assert.That(warning.GetStructuredStateValue("Line")).IsEqualTo("5");
+            await Assert.That(warning.GetStructuredStateValue("Path")).IsEqualTo(source);
+            await Assert.That(report.Pages).Contains("about.html");
+            await Assert.That(fixture.ReadOutput(Path.Combine(fixture.OutputRoot, "about.html"))).Contains("About \U0000FFFD");
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a build of valid sources reports no invalid UTF-8.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_ValidUtf8_IsNotReported()
+    {
+        // Arrange
+        var fixture = ContentFixture.Create();
+
+        // Act
+        _ = await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        await Assert.That(Reports(fixture, EventIds.INVALID_UTF8_REPLACED)).IsEmpty();
+    }
+
+    #endregion // Invalid UTF-8 Tests
+
     #region Document Shell Tests
 
     /// <summary>

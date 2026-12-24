@@ -336,6 +336,30 @@ internal static partial class LogMessages
     internal static partial void LogFrontMatterValueIgnored(this ILogger logger, string key, int line, string path, string reason);
 
     /// <summary>
+    ///     Reports that one page's source holds byte sequences that are not valid UTF-8, once per file and at
+    ///     the line of the first.
+    /// </summary>
+    /// <param name="logger">
+    ///     The logger the record is written to.
+    /// </param>
+    /// <param name="line">
+    ///     The one-based line of the source file that holds the first such sequence.
+    /// </param>
+    /// <param name="path">
+    ///     The absolute path of the page's source file, which is the file to save as UTF-8.
+    /// </param>
+    /// <remarks>
+    ///     A warning and not a failure, because the page is still readable around the replaced bytes. The
+    ///     warning keeps a file saved in another encoding, such as Windows-1252, from going unnoticed.
+    /// </remarks>
+    [LoggerMessage(
+        EventId = EventIds.INVALID_UTF8_REPLACED,
+        EventName = nameof(EventIds.INVALID_UTF8_REPLACED),
+        Level = LogLevel.Warning,
+        Message = "Replaced bytes that are not valid UTF-8 with U+FFFD, the first on line {Line} of {Path}")]
+    internal static partial void LogInvalidUtf8Replaced(this ILogger logger, int line, string path);
+
+    /// <summary>
     ///     Reports that one file of the configured theme was not written, because a file of the same name at
     ///     the root of the content directory replaces it.
     /// </summary>

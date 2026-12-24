@@ -127,6 +127,9 @@ internal sealed class SiteBuilder
 
         foreach (ContentPage page in pages)
         {
+            if (page.InvalidUtf8Line is int line)
+                this._logger.LogInvalidUtf8Replaced(line, page.SourcePath);
+
             foreach (UnknownKey key in page.UnknownKeys)
                 this._logger.LogFrontMatterKeyIgnored(key.Name, key.Line, page.SourcePath);
 

@@ -144,4 +144,11 @@ internal sealed record ContentPage
     ///     Each is reported as a warning, because the setting keeps its default.
     /// </summary>
     public required IReadOnlyList<InvalidValue> InvalidValues { get; init; }
+
+    /// <summary>
+    ///     The one-based line of the source file that holds its first byte sequence that is not valid UTF-8, or
+    ///     <see langword="null"/> when there is none. It is reported as a warning, because the page shows
+    ///     U+FFFD in place of every such sequence.
+    /// </summary>
+    public int? InvalidUtf8Line { get; init; }
 }

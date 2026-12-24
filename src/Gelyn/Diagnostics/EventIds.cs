@@ -93,6 +93,11 @@ internal static class EventIds
     /// </summary>
     internal const int FRONT_MATTER_VALUE_IGNORED = 1_015;
 
+    /// <summary>
+    ///     One page's source holds a byte sequence that is not valid UTF-8, which the page shows as U+FFFD.
+    /// </summary>
+    internal const int INVALID_UTF8_REPLACED = 1_016;
+
     #endregion
 
     #region Serving (1_100 - 1_199)

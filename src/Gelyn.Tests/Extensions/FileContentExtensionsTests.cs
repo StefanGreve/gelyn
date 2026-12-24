@@ -108,7 +108,7 @@ public class FileContentExtensionsTests
         fileSystem.AddFile(Page, bytes);
 
         // Act
-        string text = fileSystem.File.ReadText(Page);
+        string text = fileSystem.File.ReadText(Page, out _);
 
         // Assert
         using (Assert.Multiple())
@@ -131,7 +131,7 @@ public class FileContentExtensionsTests
         fileSystem.AddFile(Page, bytes);
 
         // Act
-        string text = fileSystem.File.ReadText(Page);
+        string text = fileSystem.File.ReadText(Page, out _);
 
         // Assert
         using (Assert.Multiple())
@@ -139,6 +139,46 @@ public class FileContentExtensionsTests
             await Assert.That(text).IsEqualTo("a\U0000FFFDb\U0000FFFD");
             await Assert.That(text).IsEqualTo(ReadAllText(bytes));
         }
+    }
+
+    /// <summary>
+    ///     Verifies that a UTF-8 source with invalid bytes on several lines reports the line of the first, counted
+    ///     from one, with and without a byte order mark.
+    /// </summary>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReadText_Test_InvalidUtf8_ReportsTheLineOfTheFirst(bool byteOrderMark)
+    {
+        // Arrange
+        byte[] bytes = [.. byteOrderMark ? Encoding.UTF8.GetPreamble() : Array.Empty<byte>(), 0x61, 0x0A, 0x62, 0x0A, 0xFF, 0x0A, 0xFE];
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(Page, bytes);
+
+        // Act
+        _ = fileSystem.File.ReadText(Page, out int? invalidLine);
+
+        // Assert
+        await Assert.That(invalidLine).IsEqualTo(3);
+    }
+
+    /// <summary>
+    ///     Verifies that a valid source in each encoding whose byte order mark StreamReader detects, and one in
+    ///     UTF-8 without a mark, reports no invalid line.
+    /// </summary>
+    [Test]
+    [MethodDataSource(nameof(Encodings))]
+    public async Task ReadText_Test_ValidText_ReportsNoInvalidLine(Encoding encoding)
+    {
+        // Arrange
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(Page, [.. encoding.GetPreamble(), .. encoding.GetBytes(Text)]);
+
+        // Act
+        _ = fileSystem.File.ReadText(Page, out int? invalidLine);
+
+        // Assert
+        await Assert.That(invalidLine).IsNull();
     }
 
     /// <summary>
@@ -152,7 +192,7 @@ public class FileContentExtensionsTests
         fileSystem.AddFile(Page, []);
 
         // Act
-        string text = fileSystem.File.ReadText(Page);
+        string text = fileSystem.File.ReadText(Page, out _);
 
         // Assert
         await Assert.That(text).IsEqualTo(string.Empty);

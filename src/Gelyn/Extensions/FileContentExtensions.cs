@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.IO.Abstractions;
 using System.Text;
+using System.Text.Unicode;
 
 namespace Gelyn.Extensions;
 
@@ -72,11 +73,15 @@ internal static class FileContentExtensions
         /// <param name="path">
         ///     The path of the file to read.
         /// </param>
+        /// <param name="invalidLine">
+        ///     When the method returns, the one-based line of the first byte sequence that is not valid UTF-8, or
+        ///     <see langword="null"/> when there is none. A file in UTF-16 or UTF-32 is not checked.
+        /// </param>
         /// <returns>
         ///     The text of the file without its byte order mark, with U+FFFD in place of every byte sequence the
         ///     detected encoding does not allow.
         /// </returns>
-        public string ReadText(string path)
+        public string ReadText(string path, out int? invalidLine)
         {
             // Unbuffered, because the whole file goes into a buffer of its own length.
             using Stream stream = file.Open(path, new FileStreamOptions
@@ -114,7 +119,7 @@ internal static class FileContentExtensions
                     count += read;
                 }
 
-                return DecodeText(buffer.AsSpan(0, count));
+                return DecodeText(buffer.AsSpan(0, count), out invalidLine);
             }
             finally
             {
@@ -127,15 +132,28 @@ internal static class FileContentExtensions
 
     // The marks StreamReader detects, the UTF-32 LE mark ahead of the UTF-16 LE mark it starts with. Encoding.UTF8
     // and not Tool.Encoding, which would turn a stray byte in a source into a failed build.
-    private static string DecodeText(ReadOnlySpan<byte> bytes) => bytes switch
+    private static string DecodeText(ReadOnlySpan<byte> bytes, out int? invalidLine)
     {
-        [0xEF, 0xBB, 0xBF, ..] => Encoding.UTF8.GetString(bytes[3..]),
-        [0xFF, 0xFE, 0x00, 0x00, ..] => Encoding.UTF32.GetString(bytes[4..]),
-        [0xFF, 0xFE, ..] => Encoding.Unicode.GetString(bytes[2..]),
-        [0xFE, 0xFF, ..] => Encoding.BigEndianUnicode.GetString(bytes[2..]),
-        [0x00, 0x00, 0xFE, 0xFF, ..] => new UTF32Encoding(bigEndian: true, byteOrderMark: true).GetString(bytes[4..]),
-        _ => Encoding.UTF8.GetString(bytes),
-    };
+        invalidLine = null;
+
+        return bytes switch
+        {
+            [0xEF, 0xBB, 0xBF, ..] => DecodeUtf8(bytes, 3, out invalidLine),
+            [0xFF, 0xFE, 0x00, 0x00, ..] => Encoding.UTF32.GetString(bytes[4..]),
+            [0xFF, 0xFE, ..] => Encoding.Unicode.GetString(bytes[2..]),
+            [0xFE, 0xFF, ..] => Encoding.BigEndianUnicode.GetString(bytes[2..]),
+            [0x00, 0x00, 0xFE, 0xFF, ..] => new UTF32Encoding(bigEndian: true, byteOrderMark: true).GetString(bytes[4..]),
+            _ => DecodeUtf8(bytes, 0, out invalidLine),
+        };
+    }
+
+    private static string DecodeUtf8(ReadOnlySpan<byte> bytes, int start, out int? invalidLine)
+    {
+        int index = Utf8.IndexOfInvalidSubsequence(bytes[start..]);
+        invalidLine = index < 0 ? null : bytes[..(start + index)].Count((byte)'\n') + 1;
+
+        return Encoding.UTF8.GetString(bytes[start..]);
+    }
 
     #endregion
 }

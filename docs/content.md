@@ -1,7 +1,7 @@
 ---
 title: Content
 date: 2026-10-19
-revised: 2026-12-14
+revised: 2026-12-24
 description: The content tree, front matter, dates, titles, navigation, tables of documents, and rebuilds.
 enableSyntaxHighlighting: true
 ---
@@ -36,6 +36,14 @@ file like any other. It writes the name of a page in lowercase because the path 
 `About.md` is published as `about.html`. A title taken from the file name keeps its case. Two names give a page a
 role: `index.md` makes it the index of its directory, and `404.md` at the root makes it the
 [not found page](#not-found-page). Both names match in any case, so `blog/Index.md` is the index of `blog/` as well.
+
+Gelyn reads a page as UTF-8 unless a byte order mark names UTF-16 or UTF-32. Bytes that aren't valid UTF-8, as in
+a file saved as Windows-1252, don't stop the build. The page shows U+FFFD in their place, and Gelyn warns once per
+file, at the line of the first:
+
+```text
+20:15:42.118 warn: Gelyn.Services.SiteBuilder[1016] Replaced bytes that are not valid UTF-8 with U+FFFD, the first on line 5 of /site/content/about.md
+```
 
 Position is the only thing that decides where a file lands. No front matter key overrides the output path, and
 nothing flattens or re-nests a directory.
