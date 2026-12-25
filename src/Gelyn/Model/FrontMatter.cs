@@ -39,6 +39,12 @@ internal sealed record FrontMatter
     public string? Language { get; set; }
 
     /// <summary>
+    ///     The categories of the page in the order declared, without empty entries and repeats, or
+    ///     <see langword="null"/> when the block omits them or declares no list.
+    /// </summary>
+    public IReadOnlyList<string>? Categories { get; set; }
+
+    /// <summary>
     ///     Indicates whether the page loads a math renderer, or <see langword="null"/> when the block omits it.
     /// </summary>
     public bool? EnableMathRendering { get; set; }

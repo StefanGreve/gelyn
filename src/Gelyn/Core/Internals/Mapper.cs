@@ -29,6 +29,7 @@ internal static class Mapper
             Title = document.FrontMatter?.Title ?? item.FallbackTitle,
             Description = document.FrontMatter?.Description,
             Language = document.FrontMatter?.Language,
+            Categories = document.FrontMatter?.Categories ?? [],
             Date = document.FrontMatter?.Date,
             Revised = document.FrontMatter?.Revised ?? document.FrontMatter?.Date,
             EnableMathRendering = document.FrontMatter?.EnableMathRendering ?? false,

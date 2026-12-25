@@ -28,6 +28,11 @@ internal static class RejectionReasons
     internal const string ListAsLanguage = "a list is not a BCP 47 language tag";
 
     /// <summary>
+    ///     An entry without text, or with white space alone, is declared in a list of categories.
+    /// </summary>
+    internal const string EmptyCategory = "an empty entry is not a category";
+
+    /// <summary>
     ///     Describes text that is no date.
     /// </summary>
     /// <param name="text">

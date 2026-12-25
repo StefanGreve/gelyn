@@ -38,6 +38,11 @@ internal enum FrontMatterKey
     Language,
 
     /// <summary>
+    ///     The key <c>categories</c>.
+    /// </summary>
+    Categories,
+
+    /// <summary>
     ///     The key <c>enableMathRendering</c>.
     /// </summary>
     EnableMathRendering,

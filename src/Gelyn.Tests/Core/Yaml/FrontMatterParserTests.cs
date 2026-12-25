@@ -22,7 +22,7 @@ public class FrontMatterParserTests
     #region Parse Tests
 
     /// <summary>
-    ///     Verifies that each of the twelve keys reaches the member meant for it.
+    ///     Verifies that every recognized key reaches the member meant for it.
     /// </summary>
     [Test]
     public async Task Parse_Test_EveryKey_ReachesItsMember()
@@ -35,6 +35,7 @@ public class FrontMatterParserTests
             revised: 2026-10-08
             description: Notes about software
             language: de-DE
+            categories: [notes, yaml]
             enableMathRendering: true
             enableDiagramRendering: false
             enableSyntaxHighlighting: True
@@ -58,6 +59,7 @@ public class FrontMatterParserTests
             await Assert.That(result?.Revised).IsEqualTo(new DateOnly(2026, 10, 8));
             await Assert.That(result?.Description).IsEqualTo("Notes about software");
             await Assert.That(result?.Language).IsEqualTo("de-DE");
+            await Assert.That(Join(result?.Categories)).IsEqualTo("notes|yaml");
             await Assert.That(result?.EnableMathRendering).IsTrue();
             await Assert.That(result?.EnableDiagramRendering).IsFalse();
             await Assert.That(result?.EnableSyntaxHighlighting).IsTrue();
@@ -180,6 +182,8 @@ public class FrontMatterParserTests
     [Arguments("enableFeed: null")]
     [Arguments("stylesheets: ~")]
     [Arguments("stylesheets:")]
+    [Arguments("categories: ~")]
+    [Arguments("categories:")]
     public async Task Parse_Test_NullSpelling_LeavesTheMemberAbsent(string block)
     {
         // Act
@@ -194,6 +198,7 @@ public class FrontMatterParserTests
             await Assert.That(result?.Date).IsNull();
             await Assert.That(result?.EnableFeed).IsNull();
             await Assert.That(result?.Stylesheets).IsNull();
+            await Assert.That(result?.Categories).IsNull();
             await Assert.That(reading.InvalidValues).IsEmpty();
         }
     }
@@ -368,6 +373,8 @@ public class FrontMatterParserTests
     [Arguments("title:\n  - a", "title", 3, "a list is not text")]
     [Arguments("stylesheets: a.css", "stylesheets", 2, "'a.css' is not a list")]
     [Arguments("scripts: \"a.js\"", "scripts", 2, "'a.js' is not a list")]
+    [Arguments("categories: dotnet", "categories", 2, "'dotnet' is not a list")]
+    [Arguments("categories: [a, \"\"]", "categories", 2, "an empty entry is not a category")]
     public async Task Parse_Test_RejectedValue_IsReportedAndTheRestIsRead(string entry, string name, int line, string message)
     {
         // Arrange
@@ -426,6 +433,57 @@ public class FrontMatterParserTests
     }
 
     /// <summary>
+    ///     Verifies that categories keep the order declared and their text as written, in the block and in the
+    ///     flow style, that a repeat is dropped without a report, and that an empty list is no absent one.
+    /// </summary>
+    [Test]
+    [Arguments("categories: [b, a, b]", "b|a")]
+    [Arguments("categories: [DotNet, dotnet]", "DotNet|dotnet")]
+    [Arguments("categories:\n  - b\n  - a", "b|a")]
+    [Arguments("categories:\n- b\n- a", "b|a")]
+    [Arguments("categories: []", "")]
+    [Arguments("categories: [\" spaced \"]", " spaced ")]
+    public async Task Parse_Test_Categories_KeepTheirOrderAndDropRepeats(string block, string expected)
+    {
+        // Act
+        Reading[] readings = ParseUnderEachLineBreak(block);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            foreach (Reading reading in readings)
+            {
+                await Assert.That(Join(reading.FrontMatter?.Categories)).IsEqualTo(expected);
+                await Assert.That(reading.InvalidValues).IsEmpty();
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that an empty entry in a list of categories is reported at its own line, and that the
+    ///     entries around it are kept.
+    /// </summary>
+    [Test]
+    public async Task Parse_Test_EmptyCategory_IsReportedAtItsLineAndTheOthersAreKept()
+    {
+        // Act
+        Reading[] readings = ParseUnderEachLineBreak("categories:\n  - a\n  - ~\n  - b");
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            foreach (Reading reading in readings)
+            {
+                await Assert.That(Join(reading.FrontMatter?.Categories)).IsEqualTo("a|b");
+                await Assert.That(reading.InvalidValues.Count).IsEqualTo(1);
+                await Assert.That(reading.InvalidValues[0].Name).IsEqualTo("categories");
+                await Assert.That(reading.InvalidValues[0].Line).IsEqualTo(3);
+                await Assert.That(reading.InvalidValues[0].Message).IsEqualTo("an empty entry is not a category");
+            }
+        }
+    }
+
+    /// <summary>
     ///     Verifies that a key no member reads is reported with its line, once for each time it is declared, and
     ///     that the keys after it are still read.
     /// </summary>
@@ -464,6 +522,7 @@ public class FrontMatterParserTests
     [Arguments("title: a\ntitle: b", "title")]
     [Arguments("enableFeed: true\nenableFeed: false", "enableFeed")]
     [Arguments("stylesheets: [a]\nstylesheets:\n  - b", "stylesheets")]
+    [Arguments("categories: [a]\ncategories: [b]", "categories")]
     public async Task Parse_Test_RecognizedKeyDeclaredTwice_Throws(string block, string name)
     {
         // Act and Assert

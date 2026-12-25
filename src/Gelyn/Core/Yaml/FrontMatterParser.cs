@@ -10,6 +10,7 @@ namespace Gelyn.Core.Yaml;
 /// <summary>
 ///     Reads a front matter block.
 /// </summary>
+[SuppressMessage("Style", "IDE0010:Add missing cases to switch statement", Justification = $"{Justifications.ByDesign}. The default case covers the rest.")]
 internal static partial class FrontMatterParser
 {
     // Indexed by FrontMatterKey.
@@ -21,6 +22,7 @@ internal static partial class FrontMatterParser
         "revised",
         "description",
         "language",
+        "categories",
         "enableMathRendering",
         "enableDiagramRendering",
         "enableSyntaxHighlighting",
@@ -95,6 +97,7 @@ internal static partial class FrontMatterParser
         "revised" => FrontMatterKey.Revised,
         "description" => FrontMatterKey.Description,
         "language" => FrontMatterKey.Language,
+        "categories" => FrontMatterKey.Categories,
         "enableMathRendering" => FrontMatterKey.EnableMathRendering,
         "enableDiagramRendering" => FrontMatterKey.EnableDiagramRendering,
         "enableSyntaxHighlighting" => FrontMatterKey.EnableSyntaxHighlighting,
@@ -128,6 +131,9 @@ internal static partial class FrontMatterParser
                 break;
             case FrontMatterKey.Language:
                 frontMatter.Language = ReadLanguage(ref parser, name, ref invalid);
+                break;
+            case FrontMatterKey.Categories:
+                frontMatter.Categories = ReadCategories(ref parser, name, ref invalid);
                 break;
             case FrontMatterKey.EnableMathRendering:
                 frontMatter.EnableMathRendering = ReadBoolean(ref parser, name, ref invalid);
@@ -242,6 +248,38 @@ internal static partial class FrontMatterParser
             entries.Add(kind is YamlNodeKind.Scalar ? parser.Text.ToString() : null);
 
         return entries;
+    }
+
+    private static List<string>? ReadCategories(ref LeanYamlParser parser, string name, ref List<InvalidValue>? invalid)
+    {
+        switch (parser.ReadValue())
+        {
+            case YamlNodeKind.Sequence:
+                break;
+            case YamlNodeKind.Scalar:
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.DescribeList(parser.Text));
+                return null;
+            default:
+                return null;
+        }
+
+        List<string> categories = [];
+
+        while (parser.ReadEntry(out YamlNodeKind kind))
+        {
+            if (kind is not YamlNodeKind.Scalar || parser.Text.IsWhiteSpace())
+            {
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.EmptyCategory);
+                continue;
+            }
+
+            string category = parser.Text.ToString();
+
+            if (!categories.Contains(category))
+                categories.Add(category);
+        }
+
+        return categories;
     }
 
     [GeneratedRegex(ValidationPatterns.LanguageTag)]

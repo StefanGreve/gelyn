@@ -1,5 +1,6 @@
 using System.Buffers;
 
+using Gelyn.Core.Internals;
 using Gelyn.Exceptions;
 
 namespace Gelyn.Core.Yaml;
@@ -16,13 +17,10 @@ internal ref struct LeanYamlParser
     private static readonly SearchValues<char> FlowStops = SearchValues.Create(",[]{}:#");
 
     private readonly ReadOnlySpan<char> _block;
-    private ReadOnlySpan<char> _text;
     private int _position;
     private int _lineEnd;
     private int _next;
     private int _line;
-    private int _keyLine;
-    private int _valueLine;
     private int _valueIndex;
     private int _listColumn;
     private int _listIndex;
@@ -46,17 +44,17 @@ internal ref struct LeanYamlParser
     /// <summary>
     ///     The one-based line of the key that was read last.
     /// </summary>
-    public readonly int KeyLine => this._keyLine;
+    public int KeyLine { get; private set; }
 
     /// <summary>
     ///     The one-based line that the value or the entry that was read last starts on.
     /// </summary>
-    public readonly int ValueLine => this._valueLine;
+    public int ValueLine { get; private set; }
 
     /// <summary>
     ///     The text of the scalar that was read last, which stays valid until the parser reads on.
     /// </summary>
-    public readonly ReadOnlySpan<char> Text => this._text;
+    public ReadOnlySpan<char> Text { get; private set; }
 
     /// <summary>
     ///     Reads the next key of the mapping. A value or an entry that the caller left unread is read first, so that
@@ -110,7 +108,7 @@ internal ref struct LeanYamlParser
             throw new FrontMatterException(this._line, MalformedReasons.NotAKey);
 
         key = line[..colon].TrimEnd(Blanks);
-        this._keyLine = this._line;
+        this.KeyLine = this._line;
         this._valueIndex = this._position + colon + 1;
 
         return true;
@@ -135,7 +133,7 @@ internal ref struct LeanYamlParser
             return YamlNodeKind.Null;
 
         this._valueIndex = -1;
-        this._valueLine = this._line;
+        this.ValueLine = this._line;
         index = this.SkipBlanks(index);
 
         if (this.IsLineEnd(index))
@@ -362,7 +360,7 @@ internal ref struct LeanYamlParser
 
         this._inBlockList = true;
         this._listColumn = indent;
-        this._valueLine = this._line;
+        this.ValueLine = this._line;
 
         return YamlNodeKind.Sequence;
     }
@@ -382,7 +380,7 @@ internal ref struct LeanYamlParser
             return false;
 
         int index = this.SkipBlanks(this._position + indent + 1);
-        this._valueLine = this._line;
+        this.ValueLine = this._line;
 
         if (this.IsLineEnd(index))
         {
@@ -431,6 +429,7 @@ internal ref struct LeanYamlParser
     }
 
     // Reads the text that starts at the index, and moves the index behind it.
+    [SuppressMessage("Style", "IDE0010:Add missing cases to switch statement", Justification = $"{Justifications.ByDesign}. Any other character starts plain text.")]
     private YamlNodeKind ReadScalar(ref int index, bool isFlow)
     {
         char c = this._block[index];
@@ -438,7 +437,7 @@ internal ref struct LeanYamlParser
         switch (c)
         {
             case '"' or '\'':
-                this._text = this.ReadQuotedScalar(ref index);
+                this.Text = this.ReadQuotedScalar(ref index);
                 return YamlNodeKind.Scalar;
 
             case '|' or '>' when !isFlow:
@@ -455,10 +454,10 @@ internal ref struct LeanYamlParser
         }
 
         int end = this.FindPlainEnd(index, isFlow);
-        this._text = this._block[index..end];
+        this.Text = this._block[index..end];
         index = end;
 
-        return IsNull(this._text) ? YamlNodeKind.Null : YamlNodeKind.Scalar;
+        return IsNull(this.Text) ? YamlNodeKind.Null : YamlNodeKind.Scalar;
     }
 
     // Plain text ends at a comment and at the end of its line, and inside brackets at an indicator of the list.
@@ -495,7 +494,7 @@ internal ref struct LeanYamlParser
         return index + rest[..offset].TrimEnd(Blanks).Length;
     }
 
-    private ReadOnlySpan<char> ReadQuotedScalar(scoped ref int index)
+    private readonly ReadOnlySpan<char> ReadQuotedScalar(scoped ref int index)
     {
         char quote = this._block[index];
         ReadOnlySpan<char> rest = this._block[(index + 1)..this._lineEnd];

@@ -1164,6 +1164,31 @@ public class ContentPipelineTests
     }
 
     /// <summary>
+    ///     Verifies that declared categories reach the page that declares them and no other, so that they are
+    ///     neither inherited by a page below the declaration nor shared with a page beside it.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_DeclaredCategories_ReachTheDeclaringPageAlone()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.Create()
+            .WriteFile("blog/index.md", Declaring("categories: [dotnet, linux]"));
+        using var bodies = new PageBodies();
+
+        // Act
+        IReadOnlyList<ContentPage> pages = Render(fixture, bodies);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(CategoriesOf(pages, "/blog/index.html")).IsEqualTo("dotnet,linux");
+            await Assert.That(CategoriesOf(pages, "/index.html")).IsEmpty();
+            await Assert.That(CategoriesOf(pages, "/blog/hello.html")).IsEmpty();
+            await Assert.That(CategoriesOf(pages, "/blog/2026/index.html")).IsEmpty();
+        }
+    }
+
+    /// <summary>
     ///     Verifies that a declared stylesheet follows the ones placement gives the page, resolved against the
     ///     page's own directory, and that it reaches the declaring page alone.
     /// </summary>
@@ -1396,6 +1421,9 @@ public class ContentPipelineTests
 
     private static string Scripts(IReadOnlyList<ContentPage> pages, string href) =>
         string.Join(',', pages.Single(page => page.Href == href).Scripts);
+
+    private static string CategoriesOf(IReadOnlyList<ContentPage> pages, string href) =>
+        string.Join(',', pages.Single(page => page.Href == href).Categories);
 
     private static string Declaring(string line) =>
         string.Join(Environment.NewLine, "---", line, "---");

@@ -48,6 +48,12 @@ internal sealed record ContentPage
     public string? Language { get; init; }
 
     /// <summary>
+    ///     The categories declared in the front matter, in the order declared, without empty entries and
+    ///     repeats. The value applies to the page alone and is inherited by nothing.
+    /// </summary>
+    public IReadOnlyList<string> Categories { get; init; } = [];
+
+    /// <summary>
     ///     The publication date declared in the front matter, or <see langword="null"/> when it declares none.
     ///     A page declaring none is a draft, so this is what admits the page to a listing.
     /// </summary>
