@@ -124,6 +124,7 @@ main > nav > table {
         display: inline-flex;
         align-items: baseline;
         gap: 0.4em;
+        text-indent: 0;
     }
 
     & > tbody a::before {
@@ -140,6 +141,11 @@ main > nav > table {
     & > tbody > tr[data-type="folder"] a::before {
         -webkit-mask-image: var(--icon-folder);
         mask-image: var(--icon-folder);
+    }
+
+    & > tbody > tr > td[data-categories] {
+        padding-inline-start: calc(0.5em + 1.4em);
+        text-indent: -1.4em;
     }
 
     & > tbody > tr > td[data-categories]::after {
