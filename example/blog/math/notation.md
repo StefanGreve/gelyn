@@ -2,6 +2,7 @@
 title: Notation
 date: 2026-10-14
 description: Sums, limits, and the fractions in between.
+categories: [math]
 enableMathRendering: true
 ---
 

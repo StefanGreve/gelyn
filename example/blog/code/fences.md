@@ -2,6 +2,7 @@
 title: Fences
 date: 2026-09-16
 description: What a fenced block carries into the published HTML.
+categories: [commonmark]
 ---
 
 # Fences

@@ -2,6 +2,7 @@
 title: Footnotes
 date: 2026-10-02
 description: References, citations, and abbreviations.
+categories: [extensions]
 ---
 
 *[YAML]: YAML Ain't Markup Language

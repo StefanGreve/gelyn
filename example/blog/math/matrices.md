@@ -2,6 +2,7 @@
 title: Matrices
 date: 2026-10-18
 description: Environments that take more than one line.
+categories: [math]
 enableMathRendering: true
 ---
 

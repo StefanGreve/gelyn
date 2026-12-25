@@ -2,6 +2,7 @@
 title: Diagrams
 date: 2026-09-24
 description: A fence whose contents are drawn instead of printed.
+categories: [client-side, charting]
 enableDiagramRendering: true
 ---
 

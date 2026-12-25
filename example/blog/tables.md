@@ -2,6 +2,9 @@
 title: Tables
 date: 2026-10-24
 description: Pipe tables, and the table a marker writes for you.
+categories:
+  - extensions
+  - ssg
 enableFeed: true
 ---
 

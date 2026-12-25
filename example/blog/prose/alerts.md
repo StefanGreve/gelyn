@@ -2,6 +2,7 @@
 title: Alerts
 date: 2026-09-28
 description: The five callouts, and the two ways of writing one that does not arrive.
+categories: [extensions]
 ---
 
 # Alerts

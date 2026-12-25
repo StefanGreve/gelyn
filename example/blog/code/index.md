@@ -2,6 +2,7 @@
 title: Code
 date: 2026-09-13
 description: How a fenced block reaches the page, printed or drawn.
+categories: [ssg]
 ---
 
 # Code

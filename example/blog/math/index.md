@@ -2,6 +2,7 @@
 title: Math
 date: 2026-10-10
 description: Inline and display math, rendered in the browser by KaTeX.
+categories: [client-side, math]
 enableMathRendering: true
 ---
 

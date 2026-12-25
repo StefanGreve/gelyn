@@ -2,6 +2,7 @@
 title: Emphasis
 date: 2026-10-16
 description: The one emphasis extra that renders, and the three that do not.
+categories: [extensions]
 ---
 
 # Emphasis
