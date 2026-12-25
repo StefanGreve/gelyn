@@ -122,13 +122,14 @@ main > nav > table {
 
     & > tbody a {
         display: inline-flex;
-        align-items: center;
+        align-items: baseline;
         gap: 0.4em;
     }
 
     & > tbody a::before {
         content: "";
         flex: none;
+        align-self: center;
         width: 1em;
         height: 1em;
         background-color: currentColor;
@@ -139,6 +140,13 @@ main > nav > table {
     & > tbody > tr[data-type="folder"] a::before {
         -webkit-mask-image: var(--icon-folder);
         mask-image: var(--icon-folder);
+    }
+
+    & > tbody > tr > td[data-categories]::after {
+        content: " (" attr(data-categories) ")";
+        color: #333333;
+        font-size: 0.875em;
+        font-style: italic;
     }
 }
 
