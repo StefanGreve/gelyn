@@ -336,6 +336,9 @@ them with `content: attr(data-categories)` on `::after`, and a theme without suc
 The value is display text and no list of tokens, so a selector such as `[data-categories~="linux"]` misses a
 category that holds a space.
 
+When the page is in the [feed](configuration.md#feed), its entry carries one `<category term="...">` per
+category, in the order declared, which a feed reader can show or filter by.
+
 ## Not found page
 
 A host answers an address that has no page of its own with a `404.html`. [GitHub Pages][github-pages-404] and

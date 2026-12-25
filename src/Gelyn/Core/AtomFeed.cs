@@ -176,6 +176,13 @@ internal static class AtomFeed
 
         writer.WriteLink("alternate", address, MediaTypeNames.Text.Html);
 
+        foreach (string category in page.Categories)
+        {
+            writer.WriteStartElement("category", Namespace);
+            writer.WriteAttributeString("term", category);
+            writer.WriteEndElement();
+        }
+
         string? summary = page.Description;
 
         if (!string.IsNullOrWhiteSpace(summary))

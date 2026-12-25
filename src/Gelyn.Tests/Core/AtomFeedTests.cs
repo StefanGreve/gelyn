@@ -400,6 +400,49 @@ public class AtomFeedTests
         }
     }
 
+    /// <summary>
+    ///     Verifies that an entry carries one category per category its page declares, in the order declared
+    ///     and between the link and the summary, and that an entry whose page declares none carries none.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_Entry_CarriesOneCategoryPerDeclaredCategory()
+    {
+        // Arrange
+        ContentPage[] pages =
+        [
+            Page("first.html", "First", "2026-02-01", inFeed: true) with { Categories = ["linux", "dotnet"], Description = "About the first" },
+            Page("second.html", "Second", "2026-01-01", inFeed: true),
+        ];
+
+        // Act
+        XElement[] entries = [.. Entries(Render(Options(), pages))];
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(Terms(entries[0])).IsEqualTo("linux,dotnet");
+            await Assert.That(Terms(entries[1])).IsEmpty();
+            await Assert.That(string.Join(',', entries[0].Elements().Select(static element => element.Name.LocalName)))
+                .IsEqualTo("id,title,updated,published,link,category,category,summary");
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that markup in a category is escaped, so that the term reads back as the page declares it.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_CategoryTerm_IsEscaped()
+    {
+        // Arrange
+        ContentPage page = Page("post.html", "Post", "2026-01-01", inFeed: true) with { Categories = ["a&b<c\"d"] };
+
+        // Act
+        XElement entry = Entries(Render(Options(), [page])).Single();
+
+        // Assert
+        await Assert.That(Terms(entry)).IsEqualTo("a&b<c\"d");
+    }
+
     #endregion // Metadata Tests
 
     #region Determinism Tests
@@ -495,6 +538,9 @@ public class AtomFeedTests
     // Joined instead of compared as a sequence, because IsEquivalentTo disregards the order under test.
     private static string Titles(XElement feed) =>
         string.Join(',', Entries(feed).Select(entry => entry.Element(Atom + "title")?.Value ?? string.Empty));
+
+    private static string Terms(XElement entry) =>
+        string.Join(',', entry.Elements(Atom + "category").Select(category => category.Attribute("term")?.Value));
 
     private static string? Value(XElement parent, string name) =>
         parent.Element(Atom + name)?.Value;

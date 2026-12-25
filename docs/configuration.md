@@ -1,7 +1,7 @@
 ---
 title: Configuration
 date: 2026-10-15
-revised: 2026-12-24
+revised: 2026-12-25
 description: Every setting gelyn.json accepts, its default, and the order the sources are read in.
 enableSyntaxHighlighting: true
 ---
@@ -139,10 +139,11 @@ An entry is identified by its URL, which is also the cost of that choice. Renami
 its identity, and a reader shows the renamed page as new rather than as the one it already has. Choose file
 names you can live with before you publish, the same way you would choose a permalink.
 
-What an entry carries is fixed: the title, the page's `date` as `published`, its `revised` as `updated`, a
-link to the page, and the page's own `description` as the summary. A page declaring no `description` carries
-no summary, and your site's `Description` does not stand in for it, so write one per syndicated page. The feed
-carries no article bodies, so a reader follows the link to read the page.
+What an entry carries is fixed: the title, the page's `date` as `published`, its `revised` as `updated`, a link to
+the page, one `category` for each of the page's [`categories`](content.md#categories), and the page's own
+`description` as the summary. A page declaring no `description` carries no summary, and your site's `Description`
+does not stand in for it, so write one per syndicated page. The feed carries no article bodies, so a reader follows
+the link to read the page.
 
 ## Sitemap
 
