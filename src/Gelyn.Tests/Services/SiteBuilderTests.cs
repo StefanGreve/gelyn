@@ -3103,6 +3103,49 @@ public partial class SiteBuilderTests
 
     #endregion // Invalid Value Tests
 
+    #region Categories Tests
+
+    /// <summary>
+    ///     Verifies that declared categories reach both the table of documents and the feed, and that an empty
+    ///     entry among them is reported at its line while the others are kept.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_Categories_ReachTheTableAndTheFeed()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .WithBaseUrl("https://example.com")
+            .WithFeed()
+            .Write("index.md", "Home")
+            .WriteFile("blog/index.md", string.Join(Environment.NewLine, "---", "title: Blog", "date: 2026-01-01", "---", "[TOD]"))
+            .WriteFile("blog/first.md", string.Join(Environment.NewLine, "---", "title: First", "date: 2026-03-01", "categories: [dotnet, linux]", "enableFeed: true", "---", "First"))
+            .WriteFile("blog/second.md", string.Join(Environment.NewLine, "---", "title: Second", "date: 2026-02-01", "categories: [a, \"\"]", "enableFeed: true", "---", "Second"));
+
+        string source = Path.Combine(fixture.ContentRoot, "blog", "second.md");
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        string table = ReadTable(fixture, "blog/index.html");
+        FakeLogRecord warning = Reported(fixture, EventIds.FRONT_MATTER_VALUE_IGNORED);
+        string terms = string.Join(';', FeedEntries(fixture).Select(entry =>
+            string.Join(',', entry.Elements(Atom + "category").Select(category => category.Attribute("term")?.Value))));
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(table).Contains("""<td data-categories="dotnet, linux"><a href="/blog/first.html">""");
+            await Assert.That(table).Contains("""<td data-categories="a"><a href="/blog/second.html">""");
+            await Assert.That(terms).IsEqualTo("dotnet,linux;a");
+            await Assert.That(warning.GetStructuredStateValue("Key")).IsEqualTo("categories");
+            await Assert.That(warning.GetStructuredStateValue("Line")).IsEqualTo("4");
+            await Assert.That(warning.GetStructuredStateValue("Path")).IsEqualTo(source);
+            await Assert.That(warning.GetStructuredStateValue("Reason")).IsEqualTo("an empty entry is not a category");
+        }
+    }
+
+    #endregion // Categories Tests
+
     #region Invalid UTF-8 Tests
 
     /// <summary>
