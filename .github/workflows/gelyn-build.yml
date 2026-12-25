@@ -58,6 +58,9 @@ jobs:
       - name: Render the Documentation
         run: artifacts/publish/gelyn build --config ./docs/gelyn.json
 
+      - name: Strip the HTML Comments
+        run: scripts/strip-html-comments.sh _docs
+
       - name: Minify the Stylesheets and Scripts
         run: |
           npx --yes esbuild@0.28.2 \
