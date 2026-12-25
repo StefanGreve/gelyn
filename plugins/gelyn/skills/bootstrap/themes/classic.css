@@ -80,6 +80,10 @@ header > nav {
             border: 1px solid var(--border-color);
             text-decoration: none;
 
+            &:hover {
+                text-decoration: underline;
+            }
+
             &[aria-current="page"] {
                 font-weight: bold;
             }
@@ -96,6 +100,10 @@ header > nav {
 main > h1 > a.back {
     margin-inline-start: 0.4em;
     text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
 
     &::before {
         content: "\21A9\FE0E";
