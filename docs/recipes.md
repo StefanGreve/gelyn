@@ -1,7 +1,7 @@
 ---
 title: Recipes
 date: 2026-12-13
-revised: 2026-12-24
+revised: 2026-12-25
 description: Step-by-step answers to common tasks, such as serving KaTeX and Mermaid from your own site.
 enableSyntaxHighlighting: true
 ---
@@ -82,6 +82,91 @@ download of about 5 MB, where the module that `enableDiagramRendering` writes fe
 A theme's script runs before every declared one, so the `modern` theme does not see a self-hosted Mermaid and
 draws its diagrams light. To follow the dark preference, use the script of the next recipe and declare it after
 Mermaid.
+
+## Serve fonts from your own site
+
+Gelyn ships no font file. A stylesheet that names a font reaches only the readers who have it installed, and
+every other reader sees the next font in its `font-family` list. To show a font to every reader, serve its files
+from your site.
+
+The steps below use the `classic` theme as the example. It names Latin Modern, the font of a LaTeX document, for
+text and Latin Modern Mono for code, and falls back to the browser's serif and monospace fonts. For another font,
+or a stylesheet of your own, swap in its files and the names that your `font-family` lists:
+
+1. Download five files of the [`lm`](https://ctan.org/pkg/lm) package, which CTAN keeps under
+   `fonts/opentype/public/lm/`: `lmroman10-regular.otf`, `lmroman10-italic.otf`, `lmroman10-bold.otf`,
+   `lmroman10-bolditalic.otf` and `lmmono10-regular.otf`.
+2. Convert each one to WOFF2 with [fontTools](https://github.com/fonttools/fonttools), which shrinks the five
+   from 512 KB to 231 KB. [uv](https://docs.astral.sh/uv/) runs it without installing it:
+
+   ```sh
+   for font in *.otf; do uvx --with brotli fonttools ttLib.woff2 compress "$font"; done
+   ```
+
+   Browsers load the `.otf` files as well, with `format("opentype")` in place of `format("woff2")` below.
+3. Copy the `.woff2` files into `content/fonts/`, beside the
+   [license](https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt) and a notice of your
+   changes:
+
+   ```text
+   content/
+       fonts/
+           GUST-FONT-LICENSE.txt
+           NOTICE.txt
+           lmmono10-regular.woff2
+           lmroman10-bold.woff2
+           lmroman10-bolditalic.woff2
+           lmroman10-italic.woff2
+           lmroman10-regular.woff2
+       fonts.css
+   ```
+
+4. Save `fonts.css` at the root of the content directory, so that placement links it from every page:
+
+   ```css
+   @font-face {
+       font-family: "Latin Modern Roman";
+       src: local("LMRoman10-Regular"), url("fonts/lmroman10-regular.woff2") format("woff2");
+   }
+
+   @font-face {
+       font-family: "Latin Modern Roman";
+       font-style: italic;
+       src: local("LMRoman10-Italic"), url("fonts/lmroman10-italic.woff2") format("woff2");
+   }
+
+   @font-face {
+       font-family: "Latin Modern Roman";
+       font-weight: bold;
+       src: local("LMRoman10-Bold"), url("fonts/lmroman10-bold.woff2") format("woff2");
+   }
+
+   @font-face {
+       font-family: "Latin Modern Roman";
+       font-style: italic;
+       font-weight: bold;
+       src: local("LMRoman10-BoldItalic"), url("fonts/lmroman10-bolditalic.woff2") format("woff2");
+   }
+
+   @font-face {
+       font-family: "Latin Modern Mono";
+       src: local("LMMono10-Regular"), url("fonts/lmmono10-regular.woff2") format("woff2");
+   }
+   ```
+
+Each rule declares a name that `classic` lists first, so the theme uses the files without a change. `local()` uses
+a copy the reader has installed and skips the download. A browser downloads only the styles a page uses, so a
+page without code never fetches `lmmono10-regular.woff2`.
+
+The `lm` package is under the GUST Font License, which builds on the LaTeX Project Public License. That license
+counts distributing part of a package as a modification, and asks for a notice of the changes and a way to obtain
+the complete package. `NOTICE.txt` holds both: name the five files you kept, their conversion to WOFF2, and the
+link to the package. Keep both files as `.txt`, because a `.md` file in the content tree becomes a page.
+
+For Greek and Cyrillic, use [CM Unicode](https://ctan.org/pkg/cm-unicode), which is under the SIL Open Font
+License. Its files are `cmunrm.otf`, `cmunti.otf`, `cmunbx.otf`, `cmunbi.otf` and `cmuntt.otf` under
+`fonts/otf/`, declared as `CMU Serif` and `CMU Typewriter Text`, and take 695 KB as WOFF2. `classic` names them
+after Latin Modern, so they work the same way.
 
 ## Follow the dark preference in Mermaid
 
