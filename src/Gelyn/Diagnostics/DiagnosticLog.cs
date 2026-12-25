@@ -132,6 +132,7 @@ internal sealed class DiagnosticLog : IDisposable
 
     #region Helpers
 
+    [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = $"{Justifications.ByDesign}. LogLevel.None is never logged.")]
     private static (string Name, string Colors) Describe(LogLevel level) => level switch
     {
         LogLevel.Trace => ("trce", AnsiCodes.BlackBackground + AnsiCodes.Gray),

@@ -58,7 +58,7 @@ internal static class TableOfDocumentsComponent
         int scopeLength = ResolveScopeLength(current);
         IReadOnlyList<ContentPage> listed = context.Documents.ListedIn(current.AsSpan(0, scopeLength));
 
-        List<(ContentPage Page, string Type)> rows = new(listed.Count);
+        var rows = new List<(ContentPage Page, string Type)>(listed.Count);
 
         // The listing comes ordered, and dropping the marker page from it leaves the rest in that order.
         foreach (ContentPage document in listed)

@@ -151,7 +151,7 @@ public class FileContentExtensionsTests
     public async Task ReadText_Test_InvalidUtf8_ReportsTheLineOfTheFirst(bool byteOrderMark)
     {
         // Arrange
-        byte[] bytes = [.. byteOrderMark ? Encoding.UTF8.GetPreamble() : Array.Empty<byte>(), 0x61, 0x0A, 0x62, 0x0A, 0xFF, 0x0A, 0xFE];
+        byte[] bytes = [.. byteOrderMark ? Encoding.UTF8.GetPreamble() : [], 0x61, 0x0A, 0x62, 0x0A, 0xFF, 0x0A, 0xFE];
         var fileSystem = new MockFileSystem();
         fileSystem.AddFile(Page, bytes);
 

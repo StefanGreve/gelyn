@@ -119,7 +119,7 @@ internal sealed class InfoOption : Option<bool>
 
     private static Dictionary<string, string> ReadOsRelease(IFileSystem fileSystem)
     {
-        Dictionary<string, string> fields = new(StringComparer.Ordinal);
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
 
         if (OsReleasePaths.FirstOrDefault(fileSystem.File.Exists) is not string path) return fields;
 

@@ -44,7 +44,7 @@ internal sealed class SiteWatcher
     ///     Only the loop reads and writes this, so it needs no synchronization of its own.
     /// </remarks>
     private readonly Dictionary<string, (DateTime Written, long Length)> _entries =
-        new(StringComparer.OrdinalIgnoreCase);
+        [with(StringComparer.OrdinalIgnoreCase)];
 
     private readonly SiteBuilder _builder;
     private readonly Func<SiteOptions> _reload;

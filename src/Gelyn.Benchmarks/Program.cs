@@ -31,10 +31,9 @@ internal static class Program
     /// </returns>
     internal static int Main(string[] args)
     {
-        Summary[] summaries = BenchmarkSwitcher
+        Summary[] summaries = [.. BenchmarkSwitcher
             .FromAssembly(typeof(Program).Assembly)
-            .Run(args, BenchmarkConfig.Create())
-            .ToArray();
+            .Run(args, BenchmarkConfig.Create())];
 
         // BenchmarkDotNet returns no summary for these options, and also for an invalid argument or an empty filter.
         if (summaries.Length == 0)

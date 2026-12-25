@@ -808,7 +808,7 @@ public class LeanYamlParserTests
         var parser = new LeanYamlParser(block);
 
         while (parser.ReadKey(out ReadOnlySpan<char> key))
-            keys.Add($"{key.ToString()}@{parser.KeyLine}");
+            keys.Add($"{key}@{parser.KeyLine}");
 
         return string.Join(',', keys);
     }
