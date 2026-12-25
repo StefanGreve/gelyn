@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -394,6 +395,45 @@ public partial class TableOfDocumentsComponentTests
         await Assert.That(table).Contains("""<time datetime="2026-03-01">2026-03-01</time>""");
     }
 
+    /// <summary>
+    ///     Verifies that the title cell of a page that declares categories carries them in an attribute, that
+    ///     the title cell of a page that declares none carries no attribute, and that the columns stay the same.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_TitleCell_CarriesTheDeclaredCategories()
+    {
+        // Act
+        string table = Render(
+            "blog/index.html",
+            Page("blog/index.html", "Blog", "2026-02-01"),
+            Page("blog/hello.html", "Hello", "2026-03-01", ["a", "b"]),
+            Page("blog/later.html", "Later", "2026-04-01"));
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(table).Contains("""<td data-categories="a, b"><a href="/blog/hello.html">Hello</a></td>""");
+            await Assert.That(table).Contains("""<td><a href="/blog/later.html">Later</a></td>""");
+            await Assert.That(Headers(table)).IsEqualTo("Date,Title");
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a category is escaped inside the attribute, so that a quote in it cannot end the value.
+    /// </summary>
+    [Test]
+    public async Task Render_Test_Categories_AreEscapedInTheAttribute()
+    {
+        // Act
+        string table = Render(
+            "blog/index.html",
+            Page("blog/index.html", "Blog", "2026-02-01"),
+            Page("blog/hello.html", "Hello", "2026-03-01", ["a\"b", "c&d", "e<f"]));
+
+        // Assert
+        await Assert.That(table).Contains("""<td data-categories="a&quot;b, c&amp;d, e&lt;f">""");
+    }
+
     #endregion // Markup Tests
 
     #region Helpers
@@ -408,7 +448,7 @@ public partial class TableOfDocumentsComponentTests
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
-    private static ContentPage Page(string outputPath, string title, string? date = null) =>
+    private static ContentPage Page(string outputPath, string title, string? date = null, IReadOnlyList<string>? categories = null) =>
         new()
         {
             SourcePath = Native(Path.ChangeExtension(outputPath, ".md")),
@@ -416,6 +456,7 @@ public partial class TableOfDocumentsComponentTests
             Href = $"/{outputPath}",
             Title = title,
             Description = null,
+            Categories = categories ?? [],
             Date = Parse(date),
 
             // The fallback a page declaring no revision carries. The table reads the publication date alone,

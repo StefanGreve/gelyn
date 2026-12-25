@@ -1,8 +1,8 @@
 ---
 title: Content
 date: 2026-10-19
-revised: 2026-12-24
-description: The content tree, front matter, dates, titles, navigation, tables of documents, and rebuilds.
+revised: 2026-12-25
+description: The content tree, front matter, dates, titles, navigation, tables of documents, categories, and rebuilds.
 enableSyntaxHighlighting: true
 ---
 
@@ -92,6 +92,7 @@ scripts: [assets/about.js]
 | `revised`                  | Dates the footer and the `revised` meta tag. See [Dates](#dates).                           |
 | `description`              | Fills the `description` meta tag, in place of the one configured for your site.             |
 | `language`                 | Sets the `lang` attribute of this page alone, in place of the `Language` of your site.      |
+| `categories`               | Shows this page's categories in a table of documents. See [Categories](#categories).        |
 | `enableMathRendering`      | Loads KaTeX on this page alone. See [Mathematics](markdown.md#mathematics).                 |
 | `enableDiagramRendering`   | Loads Mermaid on this page alone. See [Diagrams](markdown.md#diagrams).                     |
 | `enableSyntaxHighlighting` | Loads Shiki on this page alone. See [Syntax highlighting](markdown.md#syntax-highlighting). |
@@ -129,8 +130,8 @@ matches without regard to case.
 
 A value that its key can't take produces a warning as well, and Gelyn writes the page as though the key were
 absent. That covers a `date` or a `revised` that isn't written as `YYYY-MM-DD`, a `language` that isn't a BCP 47
-tag, a key such as `enableFeed` set to anything but `true` or `false`, and a single path where `stylesheets` or
-`scripts` expects a list:
+tag, a key such as `enableFeed` set to anything but `true` or `false`, and a single value where `stylesheets`,
+`scripts` or `categories` expects a list:
 
 ```text
 20:15:42.118 warn: Gelyn.Services.SiteBuilder[1015] Ignored the value of date on line 3 of /site/content/about.md, because 'Sep 14, 2026' is not a date written as yyyy-MM-dd
@@ -271,7 +272,8 @@ and it carries a label because the banner is the other navigation landmark on th
 
 `data-type` is your hook for telling the two kinds of row apart. It reads `folder` for the row standing for a
 directory, which is that directory's own `index.md`, and `file` for a page sitting beside the marker. Both
-shipped themes style the distinction, and a theme that ignores the attribute renders a plain table.
+shipped themes style the distinction, and a theme that ignores the attribute renders a plain table. The title
+cell of a page that declares [categories](#categories) carries one more hook, `data-categories`.
 
 So a reader reaches a post two levels down by following the folder row to that directory's index, which is
 why a `[TOD]` in every index is the usual arrangement: give `blog/index.md` and `blog/2026/index.md` one each
@@ -288,6 +290,51 @@ span or a fenced block is published as you wrote it, and `[TOD] with trailing te
 > [!NOTE]
 > `[TOD]` is not `[TOC]`. A table of documents lists the other documents around it, while a table of contents
 > lists the headings inside one, as described under [Markdown](markdown.md#extensions).
+
+## Categories
+
+List the categories of a page under `categories`, in brackets or below the key:
+
+```markdown
+---
+title: Hello
+date: 2026-03-01
+categories: [dotnet, linux]
+---
+```
+
+```markdown
+---
+categories:
+  - dotnet
+  - Visual Studio
+---
+```
+
+Gelyn keeps each category as you wrote it and in the order you wrote it. Categories are compared exactly, so
+`DotNet` and `dotnet` are two categories, and a repeated one is dropped without a warning. An empty entry, such
+as `~` or `""`, produces a warning that names its line, and Gelyn keeps the other entries:
+
+```text
+20:15:42.118 warn: Gelyn.Services.SiteBuilder[1015] Ignored the value of categories on line 4 of /site/content/blog/hello.md, because an empty entry is not a category
+```
+
+A single value such as `categories: dotnet` is no list, so Gelyn warns and ignores the key, as it does for
+`stylesheets`. It never splits the value at spaces or commas, because `Visual Studio` is one category. Categories
+belong to the page that declares them, so a section index passes none to the pages below it.
+
+The [table of documents](#table-of-documents) that lists the page carries its categories on the title cell,
+joined by a comma and a space:
+
+```html
+<td data-categories="dotnet, linux"><a href="/blog/hello.html">Hello</a></td>
+```
+
+The title cell of a page that declares none is a plain `<td>`. The `modern` theme shows the categories as a
+second line under the title, and `classic` shows them in parentheses after it. A stylesheet of your own shows
+them with `content: attr(data-categories)` on `::after`, and a theme without such a rule shows no categories.
+The value is display text and no list of tokens, so a selector such as `[data-categories~="linux"]` misses a
+category that holds a space.
 
 ## Not found page
 

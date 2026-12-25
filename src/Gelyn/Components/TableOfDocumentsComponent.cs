@@ -82,7 +82,7 @@ internal static class TableOfDocumentsComponent
             buffer.Append($"""<tr data-type="{type}">""");
 
             foreach ((_, Func<ContentPage, string> cell) in Columns)
-                buffer.Append($"<td>{cell(document)}</td>");
+                buffer.Append(cell(document));
 
             buffer.Append("</tr>"u8);
         }
@@ -110,11 +110,17 @@ internal static class TableOfDocumentsComponent
             ?? throw new InvalidOperationException("A listed document always declares a date.");
 
         string machine = date.ToString(DateFormat.Machine, Tool.Culture);
-        return $"""<time datetime="{machine}">{date.ToString(DateFormat.Listing, Tool.Culture)}</time>""";
+        return $"""<td><time datetime="{machine}">{date.ToString(DateFormat.Listing, Tool.Culture)}</time></td>""";
     }
 
-    private static string RenderTitle(ContentPage page) =>
-        $"""<a href="{WebUtility.HtmlEncode(page.Href)}">{WebUtility.HtmlEncode(page.Title)}</a>""";
+    private static string RenderTitle(ContentPage page)
+    {
+        string link = $"""<a href="{WebUtility.HtmlEncode(page.Href)}">{WebUtility.HtmlEncode(page.Title)}</a>""";
+
+        return page.Categories.Count == 0
+            ? $"<td>{link}</td>"
+            : $"""<td data-categories="{WebUtility.HtmlEncode(string.Join(", ", page.Categories))}">{link}</td>""";
+    }
 
     #endregion
 }
