@@ -51,6 +51,10 @@ jobs:
             --no-restore \
             --output artifacts/publish
 
+      - name: Read the Output Directory
+        id: config
+        run: echo "output-directory=$(jq -r '.OutputDirectory // "_site"' docs/gelyn.json)" >> "$GITHUB_OUTPUT"
+
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v6
@@ -59,24 +63,30 @@ jobs:
         run: artifacts/publish/gelyn build --config ./docs/gelyn.json
 
       - name: Strip the HTML Comments
-        run: scripts/strip-html-comments.sh _docs
+        run: scripts/strip-html-comments.sh "$OUTPUT_DIRECTORY"
+        env:
+          OUTPUT_DIRECTORY: ${{ steps.config.outputs.output-directory }}
 
       - name: Minify the Stylesheets and Scripts
         run: |
           npx --yes esbuild@0.28.2 \
             --minify \
             --allow-overwrite \
-            --outbase=_docs \
-            --outdir=_docs \
-            $(find _docs -type f \( -name '*.css' -o -name '*.js' \))
+            --outbase="$OUTPUT_DIRECTORY" \
+            --outdir="$OUTPUT_DIRECTORY" \
+            $(find "$OUTPUT_DIRECTORY" -type f \( -name '*.css' -o -name '*.js' \))
+        env:
+          OUTPUT_DIRECTORY: ${{ steps.config.outputs.output-directory }}
 
       - name: Publish the Configuration Schema
-        run: cp gelyn.schema.json _docs/schema.json
+        run: cp gelyn.schema.json "$OUTPUT_DIRECTORY/schema.json"
+        env:
+          OUTPUT_DIRECTORY: ${{ steps.config.outputs.output-directory }}
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: _docs
+          path: ${{ steps.config.outputs.output-directory }}
 
   deploy:
     name: Deploy to Pages
