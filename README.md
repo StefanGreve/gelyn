@@ -80,8 +80,9 @@ The documentation is published at [stefangreve.github.io/gelyn][docs-site], whic
 
 Sites that Gelyn builds today:
 
-- [`gelyn`][gelyn-repo]: [stefangreve.github.io/gelyn][docs-site]
-- [`profile`][profile-repo]: [stefangreve.github.io/profile][profile-site]
+- [`gelyn`][docs-site] - *The documentation of this static site generator*
+- [`midorianki`][midorianki-site] - *A CLI that converts Midori CSV files into Anki decks*
+- [`profile`][profile-site] - *A PowerShell profile with the PowerTools module and the PowerPrompt tool*
 
 ## Claude Code plugin
 
@@ -146,8 +147,7 @@ the configuration enables these features.
 [docs-comments]: https://stefangreve.github.io/gelyn/shell.html#comments
 [docs-serve]: https://stefangreve.github.io/gelyn/cli.html#serve
 [docs-site]: https://stefangreve.github.io/gelyn/
-[gelyn-repo]: https://github.com/StefanGreve/gelyn
-[profile-repo]: https://github.com/StefanGreve/profile
+[midorianki-site]: https://stefangreve.github.io/midorianki/usage.html
 [profile-site]: https://stefangreve.github.io/profile/
 [dotnet-badge]: https://img.shields.io/badge/.NET-11.0-512BD4
 [dotnet-download]: https://dotnet.microsoft.com/en-us/download/dotnet/11.0
