@@ -28,6 +28,7 @@ internal static partial class FrontMatterParser
         "enableSyntaxHighlighting",
         "enableComments",
         "enableFeed",
+        "navigationOrder",
         "stylesheets",
         "scripts",
     ];
@@ -103,6 +104,7 @@ internal static partial class FrontMatterParser
         "enableSyntaxHighlighting" => FrontMatterKey.EnableSyntaxHighlighting,
         "enableComments" => FrontMatterKey.EnableComments,
         "enableFeed" => FrontMatterKey.EnableFeed,
+        "navigationOrder" => FrontMatterKey.NavigationOrder,
         "stylesheets" => FrontMatterKey.Stylesheets,
         "scripts" => FrontMatterKey.Scripts,
         _ => FrontMatterKey.Unknown,
@@ -149,6 +151,10 @@ internal static partial class FrontMatterParser
                 break;
             case FrontMatterKey.EnableFeed:
                 frontMatter.EnableFeed = ReadBoolean(ref parser, name, ref invalid);
+                break;
+            case FrontMatterKey.NavigationOrder:
+                frontMatter.NavigationOrderLine = parser.KeyLine;
+                frontMatter.NavigationOrder = ReadInteger(ref parser, name, ref invalid);
                 break;
             case FrontMatterKey.Stylesheets:
                 frontMatter.Stylesheets = ReadList(ref parser, name, ref invalid);
@@ -223,6 +229,25 @@ internal static partial class FrontMatterParser
                 return null;
             case YamlNodeKind.Sequence:
                 RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.ListAsBoolean);
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    // The decimal spelling of the core schema alone, section 10.3.2 of YAML 1.2.2.
+    private static int? ReadInteger(ref LeanYamlParser parser, string name, ref List<InvalidValue>? invalid)
+    {
+        switch (parser.ReadValue())
+        {
+            case YamlNodeKind.Scalar:
+                if (int.TryParse(parser.Text, NumberStyles.AllowLeadingSign, Tool.Culture, out int value))
+                    return value;
+
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.DescribeInteger(parser.Text));
+                return null;
+            case YamlNodeKind.Sequence:
+                RejectValue(ref invalid, name, parser.ValueLine, RejectionReasons.ListAsInteger);
                 return null;
             default:
                 return null;

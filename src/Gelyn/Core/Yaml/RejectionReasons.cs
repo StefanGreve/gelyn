@@ -28,6 +28,16 @@ internal static class RejectionReasons
     internal const string ListAsLanguage = "a list is not a BCP 47 language tag";
 
     /// <summary>
+    ///     A list is declared where a whole number is expected.
+    /// </summary>
+    internal const string ListAsInteger = "a list is not a whole number";
+
+    /// <summary>
+    ///     A navigation order is declared by the landing page, which the navigation always lists first.
+    /// </summary>
+    internal const string NavigationOrderOfLandingPage = "the landing page always comes first in the navigation";
+
+    /// <summary>
     ///     An entry without text, or with white space alone, is declared in a list of categories.
     /// </summary>
     internal const string EmptyCategory = "an empty entry is not a category";
@@ -53,6 +63,17 @@ internal static class RejectionReasons
     ///     The reason, which quotes the text.
     /// </returns>
     internal static string DescribeBoolean(ReadOnlySpan<char> text) => $"'{text}' is not true or false";
+
+    /// <summary>
+    ///     Describes text that is no whole number.
+    /// </summary>
+    /// <param name="text">
+    ///     The text that is declared.
+    /// </param>
+    /// <returns>
+    ///     The reason, which quotes the text.
+    /// </returns>
+    internal static string DescribeInteger(ReadOnlySpan<char> text) => $"'{text}' is not a whole number, such as 1 or -1";
 
     /// <summary>
     ///     Describes text that is no language tag.

@@ -68,6 +68,11 @@ internal enum FrontMatterKey
     EnableFeed,
 
     /// <summary>
+    ///     The key <c>navigationOrder</c>.
+    /// </summary>
+    NavigationOrder,
+
+    /// <summary>
     ///     The key <c>stylesheets</c>.
     /// </summary>
     Stylesheets,

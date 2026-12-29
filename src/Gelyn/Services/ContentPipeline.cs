@@ -5,6 +5,7 @@ using Gelyn.Core;
 using Gelyn.Core.Context;
 using Gelyn.Core.Internals;
 using Gelyn.Core.Internals.Primitives;
+using Gelyn.Core.Yaml;
 using Gelyn.Exceptions;
 using Gelyn.Extensions;
 using Gelyn.Model;
@@ -170,12 +171,24 @@ internal sealed class ContentPipeline
         IReadOnlyList<string> stylesheets = this.ResolveAssets(item, item.Stylesheets, frontMatter?.Stylesheets, ContentKind.Stylesheet, files);
         IReadOnlyList<string> scripts = this.ResolveAssets(item, item.Scripts, frontMatter?.Scripts, ContentKind.Script, files);
 
-        return item.ToContentPage(document) with
+        ContentPage page = item.ToContentPage(document) with
         {
             Stylesheets = stylesheets,
             Scripts = scripts,
             InvalidUtf8Line = invalidLine,
         };
+
+        if (item.OutputPath is not LandingPageOutputPath || frontMatter?.NavigationOrder is null)
+            return page;
+
+        var ignored = new InvalidValue
+        {
+            Name = "navigationOrder",
+            Line = frontMatter.NavigationOrderLine,
+            Message = RejectionReasons.NavigationOrderOfLandingPage,
+        };
+
+        return page with { NavigationOrder = 0, InvalidValues = [.. page.InvalidValues, ignored] };
     }
 
     /// <summary>

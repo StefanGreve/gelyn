@@ -41,6 +41,7 @@ public class FrontMatterParserTests
             enableSyntaxHighlighting: True
             enableComments: FALSE
             enableFeed: TRUE
+            navigationOrder: -2
             stylesheets: [assets/a.css]
             scripts:
               - assets/a.js
@@ -65,6 +66,8 @@ public class FrontMatterParserTests
             await Assert.That(result?.EnableSyntaxHighlighting).IsTrue();
             await Assert.That(result?.EnableComments).IsFalse();
             await Assert.That(result?.EnableFeed).IsTrue();
+            await Assert.That(result?.NavigationOrder).IsEqualTo(-2);
+            await Assert.That(result?.NavigationOrderLine).IsEqualTo(13);
             await Assert.That(Join(result?.Stylesheets)).IsEqualTo("assets/a.css");
             await Assert.That(Join(result?.Scripts)).IsEqualTo("assets/a.js");
             await Assert.That(reading.UnknownKeys).IsEmpty();
@@ -286,6 +289,31 @@ public class FrontMatterParserTests
     }
 
     /// <summary>
+    ///     Verifies that the navigation order is read as a decimal whole number with an optional sign, plain or
+    ///     quoted, and that a block omitting the key leaves it absent.
+    /// </summary>
+    [Test]
+    [Arguments("navigationOrder: 3", 3)]
+    [Arguments("navigationOrder: -1", -1)]
+    [Arguments("navigationOrder: +2", 2)]
+    [Arguments("navigationOrder: 007", 7)]
+    [Arguments("navigationOrder: \"4\"", 4)]
+    [Arguments("navigationOrder: -2147483648", int.MinValue)]
+    [Arguments("title: Home", null)]
+    public async Task Parse_Test_NavigationOrder_IsReadAsAWholeNumber(string line, int? expected)
+    {
+        // Act
+        FrontMatter? result = FrontMatterParser.Parse(line, out _, out IReadOnlyList<InvalidValue> invalidValues);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result?.NavigationOrder).IsEqualTo(expected);
+            await Assert.That(invalidValues).IsEmpty();
+        }
+    }
+
+    /// <summary>
     ///     Verifies that a date is written as <c>yyyy-MM-dd</c>, plain or quoted.
     /// </summary>
     [Test]
@@ -364,6 +392,14 @@ public class FrontMatterParserTests
     [Arguments("enableFeed: \"\"", "enableFeed", 2, "'' is not true or false")]
     [Arguments("enableFeed: [true]", "enableFeed", 2, "a list is not true or false")]
     [Arguments("enableComments:\n  - true", "enableComments", 3, "a list is not true or false")]
+    [Arguments("navigationOrder: first", "navigationOrder", 2, "'first' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: 1.5", "navigationOrder", 2, "'1.5' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: 0x10", "navigationOrder", 2, "'0x10' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: 1e3", "navigationOrder", 2, "'1e3' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: \" 1\"", "navigationOrder", 2, "' 1' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: 2147483648", "navigationOrder", 2, "'2147483648' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: \"\"", "navigationOrder", 2, "'' is not a whole number, such as 1 or -1")]
+    [Arguments("navigationOrder: [1]", "navigationOrder", 2, "a list is not a whole number")]
     [Arguments("language: de_DE", "language", 2, "'de_DE' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
     [Arguments("language: \"\"", "language", 2, "'' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
     [Arguments("language: 1de", "language", 2, "'1de' is not a BCP 47 language tag, such as 'en' or 'de-DE'")]
@@ -399,6 +435,7 @@ public class FrontMatterParserTests
                 await Assert.That(reading.FrontMatter?.Revised).IsNull();
                 await Assert.That(reading.FrontMatter?.EnableFeed).IsNull();
                 await Assert.That(reading.FrontMatter?.EnableComments).IsNull();
+                await Assert.That(reading.FrontMatter?.NavigationOrder).IsNull();
                 await Assert.That(reading.FrontMatter?.Stylesheets).IsNull();
                 await Assert.That(reading.FrontMatter?.Scripts).IsNull();
             }

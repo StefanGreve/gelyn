@@ -39,6 +39,7 @@ internal static class Mapper
             Body = document.Body,
             MarkdownBody = document.MarkdownBody,
             InNavigation = item.InNavigation,
+            NavigationOrder = document.FrontMatter?.NavigationOrder ?? 0,
             IsNotFoundPage = item.IsNotFoundPage,
             InFeed = document.FrontMatter?.EnableFeed ?? false,
             Stylesheets = item.Stylesheets,

@@ -72,6 +72,17 @@ internal sealed record FrontMatter
     public bool? EnableFeed { get; set; }
 
     /// <summary>
+    ///     The position of the page among the entries of the site navigation, lower values first, or
+    ///     <see langword="null"/> when the block omits it or does not declare a whole number.
+    /// </summary>
+    public int? NavigationOrder { get; set; }
+
+    /// <summary>
+    ///     The one-based line <see cref="NavigationOrder"/> is declared on, or 0 when the block omits it.
+    /// </summary>
+    public int NavigationOrderLine { get; set; }
+
+    /// <summary>
     ///     The stylesheets the page links in addition to the ones placement gives it, as paths relative to the
     ///     page's own file, or <see langword="null"/> when the block omits them.
     /// </summary>

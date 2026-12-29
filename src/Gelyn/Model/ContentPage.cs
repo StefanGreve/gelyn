@@ -116,6 +116,13 @@ internal sealed record ContentPage
     public required bool InNavigation { get; init; }
 
     /// <summary>
+    ///     The position of the page among the entries of the site navigation, as declared in its front matter, or
+    ///     0 when it declares none. Lower values come first, and entries of equal value keep the order of the
+    ///     scan. The landing page comes first whatever it declares.
+    /// </summary>
+    public int NavigationOrder { get; init; }
+
+    /// <summary>
     ///     Indicates whether the page is the one the host serves in place of any address that has no page of
     ///     its own. Such a page is neither listed nor indexed, because it has no address of its own to list.
     /// </summary>

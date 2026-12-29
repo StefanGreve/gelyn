@@ -634,6 +634,70 @@ public partial class SiteBuilderTests
         }
     }
 
+    /// <summary>
+    ///     Verifies that the navigation orders its entries by their declared navigation order, lower values first
+    ///     and a page declaring none at 0, that entries of equal order keep the order of the scan, and that a
+    ///     section can move ahead of the root-level pages.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_Navigation_FollowsTheDeclaredOrderAndThenTheScan()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .Write("index.md", "Home")
+            .Write("about.md", "About")
+            .WriteFile("usage.md", string.Join(Environment.NewLine, "---", "title: Usage", "navigationOrder: -1", "---"))
+            .WriteFile("development.md", string.Join(Environment.NewLine, "---", "title: Development", "navigationOrder: 1", "---"))
+            .WriteFile("configuration.md", string.Join(Environment.NewLine, "---", "title: Configuration", "navigationOrder: 1", "---"))
+            .WriteFile("blog/index.md", string.Join(Environment.NewLine, "---", "title: Blog", "navigationOrder: -2", "---"))
+            .WriteFile("blog/post.md", string.Join(Environment.NewLine, "---", "title: Post", "navigationOrder: -3", "---"));
+
+        string[] expected = ["/index.html", "/blog/index.html", "/usage.html", "/about.html", "/configuration.html", "/development.html"];
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        string[] navigation = [.. ReadNavigation(fixture, Path.Combine(fixture.OutputRoot, "index.html"))];
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(navigation).IsEquivalentTo(expected, CollectionOrdering.Matching);
+            await Assert.That(Reports(fixture, EventIds.FRONT_MATTER_VALUE_IGNORED)).IsEmpty();
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that a navigation order declared by the landing page is reported at its line and ignored, so
+    ///     that the landing page stays the first entry, which the banner labels with the site title.
+    /// </summary>
+    [Test]
+    public async Task BuildAsync_Test_NavigationOrderOfTheLandingPage_IsReportedAndIgnored()
+    {
+        // Arrange
+        ContentFixture fixture = ContentFixture.CreateEmpty()
+            .WriteFile("index.md", string.Join(Environment.NewLine, "---", "title: Home", "navigationOrder: 5", "---"))
+            .WriteFile("about.md", string.Join(Environment.NewLine, "---", "title: About", "navigationOrder: 1", "---"));
+
+        string source = Path.Combine(fixture.ContentRoot, "index.md");
+
+        // Act
+        await fixture.Builder.BuildAsync(fixture.Options, CancellationToken.None);
+
+        // Assert
+        FakeLogRecord warning = Reported(fixture, EventIds.FRONT_MATTER_VALUE_IGNORED);
+        string[] navigation = [.. ReadNavigation(fixture, Path.Combine(fixture.OutputRoot, "index.html"))];
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(warning.GetStructuredStateValue("Key")).IsEqualTo("navigationOrder");
+            await Assert.That(warning.GetStructuredStateValue("Line")).IsEqualTo("3");
+            await Assert.That(warning.GetStructuredStateValue("Path")).IsEqualTo(source);
+            await Assert.That(warning.GetStructuredStateValue("Reason")).IsEqualTo("the landing page always comes first in the navigation");
+            await Assert.That(navigation).IsEquivalentTo(["/index.html", "/about.html"], CollectionOrdering.Matching);
+        }
+    }
+
     #endregion // BuildAsync Tests
 
     #region Comments Tests

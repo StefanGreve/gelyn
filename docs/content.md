@@ -80,6 +80,7 @@ enableDiagramRendering: true
 enableSyntaxHighlighting: true
 enableComments: true
 enableFeed: true
+navigationOrder: 1
 stylesheets: [assets/about.css]
 scripts: [assets/about.js]
 ---
@@ -98,6 +99,7 @@ scripts: [assets/about.js]
 | `enableSyntaxHighlighting` | Loads Shiki on this page alone. See [Syntax highlighting](markdown.md#syntax-highlighting). |
 | `enableComments`           | Renders a comment thread on this page alone. See [Comments](shell.md#comments).             |
 | `enableFeed`               | Publishes this page in the site feed. See [Feed](configuration.md#feed).                    |
+| `navigationOrder`          | Moves this page's entry in the navigation. See [Navigation](#navigation).                   |
 | `stylesheets`              | Links more stylesheets on this page alone. See [Stylesheets](shell.md#declared-by-a-page).  |
 | `scripts`                  | Loads more scripts on this page alone. See [Scripts](shell.md#scripts).                     |
 
@@ -206,6 +208,25 @@ No front matter key opts a page in or out. Link what the banner leaves out yours
 Entries follow the order Gelyn walks the tree: the landing page first, then the remaining root-level pages,
 then one entry per section. Within a directory, Gelyn compares names ordinally, which sorts every uppercase
 name ahead of every lowercase one, so `Archive.md` precedes `about.md`.
+
+`navigationOrder` takes a whole number and sorts the entries by it first, lower values first. A page that
+declares none counts as 0, and entries of equal order keep the order above, so a site that declares no order is
+linked exactly as before. This puts `usage.md` ahead of every other entry, a section included:
+
+```markdown
+---
+title: Usage
+navigationOrder: -1
+---
+```
+
+The key moves an entry and never adds one, so a page the banner leaves out ignores it. The landing page comes
+first whatever it declares, because its entry carries the site title. A `navigationOrder` in the root
+`index.md` is ignored with a warning:
+
+```text
+20:15:42.118 warn: Gelyn.Services.SiteBuilder[1015] Ignored the value of navigationOrder on line 3 of /site/content/index.md, because the landing page always comes first in the navigation
+```
 
 The entry for the page being rendered carries [`aria-current="page"`][aria-current], which is your hook for
 styling it.

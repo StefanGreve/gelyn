@@ -28,7 +28,7 @@ internal sealed class LayoutContext
 
         this.Options = options;
         this.Documents = new DocumentCatalog(pages);
-        this.Banner = HeaderComponent.Render(options, [.. pages.Where(static page => page.InNavigation)]);
+        this.Banner = HeaderComponent.Render(options, OrderNavigation(pages));
         this.Footer = FooterComponent.Render(options, this.Documents);
         this.Language = Tool.Encoding.GetBytes(WebUtility.HtmlEncode(options.Language));
         this.FeedLink = Tool.Encoding.GetBytes(HeadComponent.RenderFeedLink(options, this.Documents));
@@ -70,4 +70,11 @@ internal sealed class LayoutContext
     ///     The comment thread of a site that configures a backend, as UTF-8, or empty.
     /// </summary>
     public ReadOnlyMemory<byte> Comments { get; }
+
+    // OrderBy is a stable sort, so entries of equal order keep the scan order, which compares names ordinally.
+    // The landing page stays first, because the banner labels its first entry with the site title.
+    private static ContentPage[] OrderNavigation(IReadOnlyList<ContentPage> pages) =>
+        pages.Where(static page => page.InNavigation).ToArray() is [ContentPage landing, .. ContentPage[] rest]
+            ? [landing, .. rest.OrderBy(static page => page.NavigationOrder)]
+            : [];
 }
