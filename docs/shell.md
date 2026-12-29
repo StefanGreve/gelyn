@@ -3,6 +3,7 @@ title: Page shell
 date: 2026-10-19
 revised: 2026-12-13
 description: The document around every page, and the stylesheets, scripts, icons and comments Gelyn links into it.
+navigationOrder: 5
 enableSyntaxHighlighting: true
 ---
 

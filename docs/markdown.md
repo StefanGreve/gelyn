@@ -3,6 +3,7 @@ title: Markdown
 date: 2026-10-19
 revised: 2026-12-13
 description: The Markdown extensions Gelyn renders, and the per-page keys that load KaTeX, Mermaid and Shiki.
+navigationOrder: 2
 enableSyntaxHighlighting: true
 ---
 

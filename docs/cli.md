@@ -3,6 +3,7 @@ title: CLI
 date: 2026-10-18
 revised: 2026-12-24
 description: The build, serve and clean commands, shell tab completion, diagnostics, and the exit codes a run reports.
+navigationOrder: 4
 enableSyntaxHighlighting: true
 ---
 

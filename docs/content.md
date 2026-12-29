@@ -3,6 +3,7 @@ title: Content
 date: 2026-10-19
 revised: 2026-12-25
 description: The content tree, front matter, dates, titles, navigation, tables of documents, categories, and rebuilds.
+navigationOrder: 1
 enableSyntaxHighlighting: true
 ---
 

@@ -3,6 +3,7 @@ title: Development
 date: 2026-10-20
 revised: 2026-12-23
 description: Building from source, make targets, git hooks, theme development, benchmarks, the SDK pin, versioning, and deployment.
+navigationOrder: 7
 enableSyntaxHighlighting: true
 ---
 

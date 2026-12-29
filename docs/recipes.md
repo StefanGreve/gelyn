@@ -3,6 +3,7 @@ title: Recipes
 date: 2026-12-13
 revised: 2026-12-25
 description: Step-by-step answers to common tasks, such as serving KaTeX and Mermaid from your own site.
+navigationOrder: 6
 enableSyntaxHighlighting: true
 ---
 

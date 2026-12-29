@@ -3,6 +3,7 @@ title: Configuration
 date: 2026-10-15
 revised: 2026-12-25
 description: Every setting gelyn.json accepts, its default, and the order the sources are read in.
+navigationOrder: 3
 enableSyntaxHighlighting: true
 ---
 
