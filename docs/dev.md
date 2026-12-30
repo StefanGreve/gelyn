@@ -19,18 +19,19 @@ The repository root carries a `Makefile` that collects the commands on this page
 
 Every target below is phony, and the recipes are silenced; `make V=1 <target>` echoes them instead.
 
-| Target         | Runs                                                                               |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `make setup`   | Local tools, the `git` hooks, the package restore, and the enforced `git` config.  |
-| `make build`   | `dotnet build` in Release, without restoring.                                      |
-| `make test`    | Depends on `build`, then `dotnet test` in Release without rebuilding.              |
-| `make bench`   | Runs the benchmarks `pattern` matches in Release, or lists them all without it.    |
-| `make publish` | `dotnet publish` of `src/Gelyn` for `RID`.                                         |
-| `make install` | Packs `src/Gelyn` for `RID` and installs it as a global tool, replacing any copy.  |
-| `make gelyn`   | Publishes, then builds or serves the site named by `project`.                      |
-| `make icon`    | Renders the package icon `assets/gelyn-icon.png` from its SVG source.              |
-| `make lint`    | `dotnet format` across the solution.                                               |
-| `make clean`   | `dotnet clean` in both configurations, removes the global tool, clears the screen. |
+| Target           | Runs                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `make setup`     | Local tools, the `git` hooks, the package restore, and the enforced `git` config.  |
+| `make build`     | `dotnet build` in Release, without restoring.                                      |
+| `make test`      | Depends on `build`, then `dotnet test` in Release without rebuilding.              |
+| `make bench`     | Runs the benchmarks `pattern` matches in Release, or lists them all without it.    |
+| `make publish`   | `dotnet publish` of `src/Gelyn` for `RID`.                                         |
+| `make install`   | Packs `src/Gelyn` for `RID` and installs it as a global tool, replacing any copy.  |
+| `make uninstall` | Removes the global tool, and succeeds when none is installed.                      |
+| `make gelyn`     | Publishes, then builds or serves the site named by `project`.                      |
+| `make icon`      | Renders the package icon `assets/gelyn-icon.png` from its SVG source.              |
+| `make lint`      | `dotnet format` across the solution.                                               |
+| `make clean`     | After `uninstall`, `dotnet clean` in both configurations, then clears the screen.  |
 
 `dotnet clean` also runs the `CleanRepositoryOutput` target of `Directory.Build.targets`, so `make clean` deletes
 `_site`, `_docs`, `artifacts` and `TestResults` at the repository root as well.

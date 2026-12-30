@@ -118,6 +118,9 @@ install:
 	$(UNINSTALL_TOOL)
 	dotnet tool install --global Gelyn --prerelease
 
+uninstall:
+	$(UNINSTALL_TOOL)
+
 gelyn: publish
 ifeq ($(serve),true)
 	$(GELYN) serve --config $(SITE_CONFIG) --launch-browser $(REFRESH)
@@ -133,12 +136,11 @@ icon:
 lint:
 	dotnet format $(SOLUTION)
 
-clean:
+clean: uninstall
 	dotnet clean
 	dotnet clean --configuration Release
-	$(UNINSTALL_TOOL)
 	@$(CLEAR)
 
-.PHONY: setup build test bench publish install gelyn icon lint clean
+.PHONY: setup build test bench publish install uninstall gelyn icon lint clean
 
 $(V).SILENT:
