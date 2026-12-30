@@ -51,7 +51,7 @@ steps:
     uses: actions/checkout@v7
 
   - name: Set up Gelyn
-    uses: StefanGreve/gelyn@v0.1.0-preview.2
+    uses: StefanGreve/gelyn@v0.1.0-preview.3
 
   - name: Build the Site
     run: gelyn build
